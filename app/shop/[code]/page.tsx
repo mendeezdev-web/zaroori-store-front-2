@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { AddToCart } from "@/components/store/add-to-cart";
 import { ProductArt } from "@/components/blush/art";
+import { StickyBuy } from "@/components/blush/sticky-buy";
 import { StyledGrid } from "@/components/blush/card";
 import { percentOff } from "@/components/store/product-card";
 import { deliveryTerms, getStoreProduct, listStoreProducts } from "@/lib/server/store-catalog";
@@ -140,7 +141,10 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
               </ul>
             </nav>
           )}
-          <AddToCart code={product.code} stock={product.stock_qty} price={product.sell_price} soldOutLabel={blush ? "Coming soon" : undefined} />
+          <div id="buy-box">
+            <AddToCart code={product.code} stock={product.stock_qty} price={product.sell_price} soldOutLabel={blush ? "Coming soon" : undefined} />
+          </div>
+          {blush && <StickyBuy code={product.code} name={product.name} price={product.sell_price} stock={product.stock_qty} />}
           <WishlistButton code={product.code} />
           {shows("note") && (
             <Card className="mt-5 rounded-2xl bg-(--color-brand-mist) p-4 ring-0 md:p-5">

@@ -26,7 +26,6 @@ function SearchBox({ id, className, autoFocus }: { id: string; className?: strin
   }, []);
   return (
     <form action="/shop" role="search" className={cn("group/search relative", className)}>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-0 size-4 -translate-y-1/2 text-brand-ink/60" />
       <input
         id={id}
         type="search"
@@ -37,8 +36,11 @@ function SearchBox({ id, className, autoFocus }: { id: string; className?: strin
         placeholder={focused ? "Search the shop" : `Search “${IDEAS[index]}”`}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="h-10 w-full rounded-none border-0 border-b border-brand-ink/20 bg-transparent pr-2 pl-7 text-sm text-brand-ink outline-none transition-colors placeholder:text-brand-ink/45 focus:border-brand-ink"
+        className="h-11 w-full rounded-md border-0 bg-white pr-14 pl-4 text-sm text-brand-ink shadow-[inset_0_0_0_1px_rgb(52_32_42/0.2)] outline-none transition-shadow placeholder:text-brand-ink/45 focus:shadow-[inset_0_0_0_1.5px_var(--color-brand-ink)]"
       />
+      <button type="submit" aria-label="Search" className="absolute top-1 right-1 grid size-9 place-items-center rounded-[0.3rem] bg-brand-ink text-brand-paper outline-none transition-colors duration-300 hover:bg-brand-yellow focus-visible:ring-3 focus-visible:ring-ring/40">
+        <Search aria-hidden className="size-4" strokeWidth={1.8} />
+      </button>
     </form>
   );
 }
@@ -91,7 +93,7 @@ export function BlushHeader({ name, announcement, depts, total }: { name: string
     <>
       <ShoppingBag aria-hidden className="size-5" strokeWidth={1.6} />
       {inCart > 0 && (
-        <span key={`n${inCart}`} className="bl-pop absolute top-1 right-0.5 grid min-w-4.5 place-items-center rounded-full bg-brand-yellow px-1 text-[10px] leading-[1.125rem] font-semibold text-white tabular-nums">{inCart > 99 ? "99+" : inCart}</span>
+        <span key={`n${inCart}`} className="bl-pop absolute top-1 left-[1.55rem] grid min-w-4.5 place-items-center rounded-full bg-brand-yellow px-1 text-[10px] leading-[1.125rem] font-semibold text-white tabular-nums max-lg:left-auto max-lg:right-0.5">{inCart > 99 ? "99+" : inCart}</span>
       )}
     </>
   );
@@ -105,42 +107,42 @@ export function BlushHeader({ name, announcement, depts, total }: { name: string
       </div>
 
       <div className={cn("bl-glass border-b transition-colors duration-300", scrolled ? "border-brand-ink/12" : "border-transparent")}>
-        <div className="store-wrap grid h-[4.25rem] grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <div className="flex items-center">
-            <button type="button" aria-label="Open menu" aria-expanded={menu} className={cn(iconButton, "-ml-2 lg:hidden")} onClick={() => setMenu(true)}>
-              <Menu className="size-5" strokeWidth={1.6} />
-            </button>
-            <SearchBox id="blush-search" className="hidden w-full max-w-[17rem] lg:block" />
-          </div>
-          <Link href="/" aria-label={`${name} home`} className="rounded-sm px-1 py-2 text-[1.2rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:text-[1.45rem]">
+        <div className="store-wrap flex h-[4.4rem] items-center gap-3 lg:gap-8">
+          <button type="button" aria-label="Open menu" aria-expanded={menu} className={cn(iconButton, "-ml-2 lg:hidden")} onClick={() => setMenu(true)}>
+            <Menu className="size-5" strokeWidth={1.6} />
+          </button>
+          <Link href="/" aria-label={`${name} home`} className="mr-auto rounded-sm py-2 text-[1.2rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:text-[1.5rem] lg:mr-0">
             <BlushLogo name={name} />
           </Link>
-          <div className="flex items-center justify-end">
+          <SearchBox id="blush-search" className="hidden max-w-2xl flex-1 lg:block" />
+          <div className="flex items-center justify-end lg:gap-1">
             <button type="button" aria-label="Search" aria-expanded={searching} className={cn(iconButton, "lg:hidden")} onClick={() => setSearching((v) => !v)}>
               <Search className="size-5" strokeWidth={1.6} />
             </button>
-            <Link href="/account" aria-label="Your account" className={cn(iconButton, "max-sm:hidden")}>
+            <Link href="/account" aria-label="Your account" className={cn(iconButton, "max-sm:hidden lg:h-11 lg:w-auto lg:gap-2 lg:px-3")}>
               <UserRound aria-hidden className="size-5" strokeWidth={1.6} />
+              <span className="hidden text-[11px] font-semibold tracking-[0.14em] uppercase lg:inline">Account</span>
             </Link>
             {cartIsPage ? (
-              <Link href="/cart" aria-label={cartLabel} className={cn(iconButton, "-mr-2")}>{bag}</Link>
+              <Link href="/cart" aria-label={cartLabel} className={cn(iconButton, "-mr-2 lg:mr-0 lg:h-11 lg:w-auto lg:gap-2 lg:px-3")}>{bag}<span className="hidden text-[11px] font-semibold tracking-[0.14em] uppercase lg:inline">Bag</span></Link>
             ) : (
-              <button type="button" aria-label={cartLabel} className={cn(iconButton, "-mr-2")} onClick={openCart}>{bag}</button>
+              <button type="button" aria-label={cartLabel} className={cn(iconButton, "-mr-2 lg:mr-0 lg:h-11 lg:w-auto lg:gap-2 lg:px-3")} onClick={openCart}>{bag}<span className="hidden text-[11px] font-semibold tracking-[0.14em] uppercase lg:inline">Bag</span></button>
             )}
           </div>
         </div>
         {searching && <div className="store-wrap bl-fade pb-3 lg:hidden"><SearchBox id="blush-search-small" autoFocus /></div>}
 
         <nav aria-label="Departments" className="relative hidden border-t border-brand-ink/8 lg:block" onMouseEnter={openMega} onMouseLeave={closeMega}>
-          <div className="store-wrap flex h-11 items-center justify-center gap-7 text-[11px] font-medium tracking-[0.17em] uppercase xl:gap-9">
+          <div className="store-wrap flex h-12 items-center gap-6 text-[11px] font-medium tracking-[0.17em] uppercase xl:gap-8">
             <button
               type="button"
               aria-expanded={mega}
               aria-controls="blush-mega"
               onClick={() => setMega((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-brand-ink outline-none transition-colors hover:text-brand-yellow focus-visible:ring-3 focus-visible:ring-ring/30"
+              className="-ml-1 inline-flex h-9 items-center gap-2 rounded-[0.3rem] bg-brand-ink px-4 text-brand-paper outline-none transition-colors duration-300 hover:bg-brand-yellow focus-visible:ring-3 focus-visible:ring-ring/30"
             >
-              Shop all
+              <Menu aria-hidden className="size-4" strokeWidth={1.7} />
+              All categories
               <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-500", mega && "rotate-180")} />
             </button>
             {shown.slice(0, 6).map((dept) => (
@@ -148,7 +150,7 @@ export function BlushHeader({ name, announcement, depts, total }: { name: string
                 {dept.name}
               </Link>
             ))}
-            <Link href="/sale" className="bl-link text-brand-yellow outline-none focus-visible:ring-3 focus-visible:ring-ring/30">Sale</Link>
+            <Link href="/sale" className="ml-auto inline-flex h-8 items-center gap-2 rounded-full bg-brand-yellow/10 px-4 font-semibold text-brand-yellow outline-none transition-colors hover:bg-brand-yellow hover:text-white focus-visible:ring-3 focus-visible:ring-ring/30"><span aria-hidden className="size-1.5 rounded-full bg-current" />Sale</Link>
           </div>
 
           <div

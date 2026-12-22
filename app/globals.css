@@ -262,9 +262,26 @@ html[data-style="blush"] .text-link {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--color-brand-paper);
   background: var(--color-brand-ink);
   transition: background-color 320ms ease, color 320ms ease, transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bl-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.bl-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.bl-btn:hover::after {
+  animation: bl-sheen 900ms ease;
 }
 .bl-btn:hover {
   background: var(--color-brand-yellow);
@@ -296,6 +313,7 @@ html[data-style="blush"] .text-link {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--color-brand-ink);
   background: transparent;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-brand-ink) 35%, transparent);
@@ -338,11 +356,19 @@ html[data-style="blush"] .text-link {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: transparent;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(52 32 42 / 0.07), 0 1px 2px rgb(52 32 42 / 0.04);
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 520ms;
+}
+.bl-card:hover,
+.bl-card:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-bl-gold) 55%, transparent), 0 26px 40px -24px rgb(52 32 42 / 0.4);
 }
 .bl-card .bl-media {
   overflow: hidden;
-  border-radius: 0.25rem;
+  border-radius: 0.5rem 0.5rem 0 0;
 }
 .bl-card .bl-media img,
 .bl-card .bl-media .bl-art {
@@ -408,6 +434,27 @@ html[data-style="blush"] .text-link {
   scroll-snap-align: start;
 }
 
+/* Soft glows behind a banner, and a gold-edged ornament between sections. */
+.bl-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(2px);
+  animation: bl-orbit 16s ease-in-out infinite;
+  pointer-events: none;
+}
+.bl-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--color-bl-gold) 65%, transparent);
+  pointer-events: none;
+}
+.bl-gradient-text {
+  background: linear-gradient(95deg, var(--color-brand-yellow), color-mix(in oklab, var(--color-brand-yellow) 45%, var(--color-bl-gold)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 /* A line that draws itself under a link on hover. */
 .bl-link {
   position: relative;
@@ -465,6 +512,13 @@ html[data-style="blush"] .text-link {
   transition-delay: var(--d, 0ms);
 }
 
+@keyframes bl-sheen {
+  to { transform: translateX(120%); }
+}
+@keyframes bl-orbit {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2%, -4%, 0) scale(1.06); }
+}
 @keyframes bl-drift {
   from { transform: scale(1) translate3d(0, 0, 0); }
   to { transform: scale(1.06) translate3d(0, -1.2%, 0); }
@@ -486,8 +540,11 @@ html[data-style="blush"] .text-link {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bl-drift, .bl-marquee, .bl-pop, .bl-in, .bl-fade {
+  .bl-drift, .bl-marquee, .bl-pop, .bl-in, .bl-fade, .bl-orb {
     animation: none !important;
+  }
+  .bl-btn:hover::after {
+    animation: none;
   }
   .bl-reveal, .bl-card, .bl-btn, .bl-btn-soft, .bl-chip, .bl-link::after, .bl-card .bl-media img, .bl-card .bl-media .bl-art {
     transition-duration: 0.01ms !important;

@@ -19,7 +19,7 @@ const TABS = [
 export function BlushBottomNav() {
   const pathname = usePathname();
   const inCart = useSyncExternalStore(subscribeCart, cartCount, () => 0);
-  if (pathname.startsWith("/checkout")) return null;
+  if (pathname.startsWith("/checkout") || /^\/shop\/[^/]+/.test(pathname)) return null;
   const current = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
   const item = "relative flex flex-1 flex-col items-center gap-1 rounded-md py-2 text-[10px] font-medium tracking-[0.08em] uppercase outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/30";
   return (

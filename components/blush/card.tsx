@@ -21,7 +21,7 @@ export function BlushCard({ product, className }: { product: StoreProduct; class
   const dept = deptOf(product.category);
   return (
     <article className={cn("bl-card group", className)}>
-      <Link href={`/shop/${encodeURIComponent(product.code)}`} className="block rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30">
+      <Link href={`/shop/${encodeURIComponent(product.code)}`} className="block rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/30">
         <div className="bl-media relative aspect-[4/5]" style={{ background: dept.tone }}>
           {product.image_url ? (
             // Signed store photo. next/image would need a remote pattern for every Supabase host.
@@ -40,12 +40,12 @@ export function BlushCard({ product, className }: { product: StoreProduct; class
             Quick look
           </span>
         </div>
-        <div className="pt-3.5">
+        <div className="px-3.5 pt-3.5">
           <p className="text-[10px] font-medium tracking-[0.18em] uppercase" style={{ color: dept.deep }}>{product.category}</p>
           <h3 className="mt-1.5 line-clamp-2 min-h-[2.6em] text-[0.9rem] leading-[1.3] font-medium text-brand-ink">{product.name}</h3>
         </div>
       </Link>
-      <div className="mt-auto grid gap-3 pt-2.5 pb-1">
+      <div className="mt-auto grid gap-3 px-3.5 pt-2.5 pb-3.5">
         <Price amount={product.sell_price} compare={product.compare_at} className="font-serif text-[1.2rem] font-semibold tabular-nums" />
         {soon ? (
           <span className="inline-flex h-10 w-full items-center justify-center rounded-[2px] bg-brand-ink/[0.04] text-[10.5px] font-semibold tracking-[0.17em] text-brand-ink/50 uppercase">Coming soon</span>
