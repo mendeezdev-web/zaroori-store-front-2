@@ -82,10 +82,10 @@ function Slide({ promo }: { promo: Promo }) {
       </div>
 
       <Link href={photo} aria-label={promo.product?.name ?? promo.label} tabIndex={-1} className="absolute top-6 right-5 bottom-14 w-[34%] md:top-9 md:right-[7%] md:bottom-14 md:w-[26%]">
-        <Picture product={promo.product} className="size-full rounded-t-[999px] rounded-b-sm shadow-[0_30px_50px_-24px_rgb(52_32_42/0.55)] ring-[5px] ring-white/70" />
+        <Picture product={promo.product} className="size-full rounded-t-[999px] rounded-b-sm shadow-[0_30px_50px_-24px_rgb(38_27_58/0.55)] ring-[5px] ring-white/70" />
       </Link>
       {promo.product2 && (
-        <Picture product={promo.product2} className="absolute right-[34%] bottom-9 hidden size-28 rounded-full shadow-[0_20px_36px_-16px_rgb(52_32_42/0.5)] ring-4 ring-white/80 md:block lg:size-36" />
+        <Picture product={promo.product2} className="absolute right-[34%] bottom-9 hidden size-28 rounded-full shadow-[0_20px_36px_-16px_rgb(38_27_58/0.5)] ring-4 ring-white/80 md:block lg:size-36" />
       )}
       {promo.from != null && promo.from > 0 && (
         <span className="absolute top-8 right-[30%] z-10 hidden rotate-[-6deg] flex-col items-center bg-brand-ink px-4 py-2.5 text-brand-paper shadow-lg md:flex lg:right-[31%]">
@@ -159,10 +159,11 @@ export function BlushHome({ products, categories, sales, name }: { products: Sto
   const has = (category: string) => products.some((product) => product.category === category);
   const second = (category: string, first?: StoreProduct) => products.filter((product) => product.category === category && product.code !== first?.code && product.image_url).at(1);
   const link = (category: string) => shopHref({ category });
+  const look = (category: string) => { const meta = deptOf(category); return { tone: meta.tone, tone2: `color-mix(in oklab, ${meta.tone} 78%, ${meta.deep})`, deep: meta.deep }; };
   const candidates: (Promo | false)[] = [
-    has("Hair Accessories") && { tone: "#f3d9d6", tone2: "#e8c3c8", deep: "#9c4a62", eyebrow: "New season", title: "Clips, scrunchies", accent: "& bows", body: "Claw clips, scrunchies, bows and headbands in soft colours.", href: link("Hair Accessories"), label: "Shop hair", tags: [{ label: "Claw clips", href: "/shop?q=claw" }, { label: "Scrunchies", href: "/shop?q=scrunchie" }, { label: "Headbands", href: "/shop?q=headband" }], product: photoOf("Hair Accessories"), product2: second("Hair Accessories", photoOf("Hair Accessories")), from: cheapestIn("Hair Accessories") },
-    has("Skincare & Face") && { tone: "#e3ebe3", tone2: "#cfdfd3", deep: "#4f6e55", eyebrow: "Skincare", title: "Masks, patches", accent: "& tools", body: "Small rituals for calmer, fresher-looking skin. Ready to ship.", href: link("Skincare & Face"), label: "Shop skincare", tags: [{ label: "Sheet masks", href: "/shop?q=mask" }, { label: "Face tools", href: "/shop?q=roller" }, { label: "Pore care", href: "/shop?q=pore" }], product: photoOf("Skincare & Face"), product2: second("Skincare & Face", photoOf("Skincare & Face")), from: cheapestIn("Skincare & Face") },
-    has("Jewelry & Charms") && { tone: "#ece1ec", tone2: "#dccbe0", deep: "#7d5a85", eyebrow: "Jewellery", title: "Bracelets", accent: "& charms", body: "Pieces to wear, stack and share.", href: link("Jewelry & Charms"), label: "Shop jewellery", tags: [{ label: "Bracelets", href: "/shop?q=bracelet" }, { label: "Charms", href: "/shop?q=charm" }, { label: "Rings", href: "/shop?q=ring" }], product: photoOf("Jewelry & Charms"), product2: second("Jewelry & Charms", photoOf("Jewelry & Charms")), from: cheapestIn("Jewelry & Charms") },
+    has("Hair Accessories") && { ...look("Hair Accessories"), eyebrow: "New season", title: "Clips, scrunchies", accent: "& bows", body: "Claw clips, scrunchies, bows and headbands in soft colours.", href: link("Hair Accessories"), label: "Shop hair", tags: [{ label: "Claw clips", href: "/shop?q=claw" }, { label: "Scrunchies", href: "/shop?q=scrunchie" }, { label: "Headbands", href: "/shop?q=headband" }], product: photoOf("Hair Accessories"), product2: second("Hair Accessories", photoOf("Hair Accessories")), from: cheapestIn("Hair Accessories") },
+    has("Skincare & Face") && { ...look("Skincare & Face"), eyebrow: "Skincare", title: "Masks, patches", accent: "& tools", body: "Small rituals for calmer, fresher-looking skin. Ready to ship.", href: link("Skincare & Face"), label: "Shop skincare", tags: [{ label: "Sheet masks", href: "/shop?q=mask" }, { label: "Face tools", href: "/shop?q=roller" }, { label: "Pore care", href: "/shop?q=pore" }], product: photoOf("Skincare & Face"), product2: second("Skincare & Face", photoOf("Skincare & Face")), from: cheapestIn("Skincare & Face") },
+    has("Jewelry & Charms") && { ...look("Jewelry & Charms"), eyebrow: "Jewellery", title: "Bracelets", accent: "& charms", body: "Pieces to wear, stack and share.", href: link("Jewelry & Charms"), label: "Shop jewellery", tags: [{ label: "Bracelets", href: "/shop?q=bracelet" }, { label: "Charms", href: "/shop?q=charm" }, { label: "Rings", href: "/shop?q=ring" }], product: photoOf("Jewelry & Charms"), product2: second("Jewelry & Charms", photoOf("Jewelry & Charms")), from: cheapestIn("Jewelry & Charms") },
   ];
   const promos = candidates.filter((promo): promo is Promo => Boolean(promo));
 
@@ -185,7 +186,7 @@ export function BlushHome({ products, categories, sales, name }: { products: Sto
             </div>
           )}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:grid-rows-2 lg:gap-4">
-            {has("Makeup & Tools") && <Tile href={shopHref({ category: "Makeup & Tools" })} tone="#f4e2df" deep="#9c4a62" eyebrow="Makeup & tools" title="Brushes, lashes" product={photoOf("Makeup & Tools")} />}
+            {has("Makeup & Tools") && <Tile href={shopHref({ category: "Makeup & Tools" })} tone={deptOf("Makeup & Tools").tone} deep={deptOf("Makeup & Tools").deep} eyebrow="Makeup & tools" title="Brushes, lashes" product={photoOf("Makeup & Tools")} />}
             <Tile href={bandHref(PRICE_BANDS[0])} tone="#f3ebd8" deep="#8a6b2c" eyebrow="Pocket friendly" title="Everything under Rs 199" product={cheap.find((product) => product.image_url) ?? cheap[0]} />
           </div>
         </div>
@@ -220,7 +221,7 @@ export function BlushHome({ products, categories, sales, name }: { products: Sto
                     ) : (
                       <span className="absolute inset-0 -z-10"><ProductArt code={shot.code} category={shot.category} /></span>
                     ))}
-                    <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(52_32_42/0.72)_0%,rgb(52_32_42/0.12)_52%,transparent_75%)]" />
+                    <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(38_27_58/0.72)_0%,rgb(38_27_58/0.12)_52%,transparent_75%)]" />
                     <span className="absolute top-2.5 left-2.5 grid size-8 place-items-center rounded-full bg-brand-paper/90 backdrop-blur" style={{ color: meta.deep }}><DeptGlyph category={dept.name} className="size-4" strokeWidth={1.4} /></span>
                     <span className="p-3 text-brand-paper sm:p-4">
                       <span className="block font-serif text-[1.05rem] leading-[1.1] font-semibold sm:text-[1.3rem]">{dept.name}</span>
@@ -263,7 +264,7 @@ export function BlushHome({ products, categories, sales, name }: { products: Sto
             <Rail label="Best sellers">
               {ranked.map((product, index) => (
                 <div key={product.code} className="relative w-[10.6rem] shrink-0 sm:w-[13.5rem]">
-                  <span aria-hidden className="pointer-events-none absolute -top-3 -left-1 z-10 font-serif text-[3.6rem] leading-none font-semibold text-brand-paper [text-shadow:0_2px_14px_rgb(52_32_42/0.45)]">{String(index + 1).padStart(2, "0")}</span>
+                  <span aria-hidden className="pointer-events-none absolute -top-3 -left-1 z-10 font-serif text-[3.6rem] leading-none font-semibold text-brand-paper [text-shadow:0_2px_14px_rgb(38_27_58/0.45)]">{String(index + 1).padStart(2, "0")}</span>
                   <BlushCard product={product} className="w-full" />
                 </div>
               ))}

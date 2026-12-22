@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export function Rail({ children, className, label }: { children: ReactNode; className?: string; label: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const move = (direction: 1 | -1) => ref.current?.scrollBy({ left: direction * Math.max(260, (ref.current?.clientWidth ?? 600) * 0.8), behavior: "smooth" });
-  const arrow = "absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-brand-paper text-brand-ink shadow-[0_10px_26px_-10px_rgb(52_32_42/0.45),inset_0_0_0_1px_rgb(52_32_42/0.1)] outline-none transition-transform duration-500 hover:scale-105 focus-visible:ring-3 focus-visible:ring-ring/30 lg:grid";
+  const arrow = "absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-brand-paper text-brand-ink shadow-[0_10px_26px_-10px_rgb(38_27_58/0.45),inset_0_0_0_1px_rgb(38_27_58/0.1)] outline-none transition-transform duration-500 hover:scale-105 focus-visible:ring-3 focus-visible:ring-ring/30 lg:grid";
   return (
     <div className="relative">
       <button type="button" aria-label={`${label}: earlier`} className={cn(arrow, "-left-5")} onClick={() => move(-1)}><ChevronLeft aria-hidden className="size-5" strokeWidth={1.5} /></button>

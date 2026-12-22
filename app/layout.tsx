@@ -63,7 +63,7 @@ const blushScript = Cormorant_Garamond({
 });
 
 // The soft shop's colours until its owner picks their own in the dashboard.
-const BLUSH = { accent: "#a8506b", ink: "#34202a", paper: "#fbf6f3" };
+const BLUSH = { accent: "#7550b8", ink: "#261b3a", paper: "#f8f5fc" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const [shop, details, style] = await Promise.all([storefront(), storeDetails(), storeStyle()]);

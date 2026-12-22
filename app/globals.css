@@ -166,7 +166,7 @@ html[lang="ur"] body {
 }
 
 /* ==========================================================================================================
-   Blush: the soft, editorial layout a store switches on with theme.style = "blush" (the Rosalune look).
+   Blush: the soft, editorial layout a store switches on with theme.style = "blush" (the Wisteria look).
    Calm and quiet on purpose: a warm ivory page, deep aubergine ink, dusty rose and a touch of champagne gold,
    a high-contrast serif for headings, hairline borders, generous space and slow, gentle motion.
    Everything here is either inside html[data-style="blush"] or a bl-* class that only the blush components use,
@@ -174,14 +174,15 @@ html[lang="ur"] body {
    ========================================================================================================== */
 
 @theme {
-  --color-bl-rose: #f4e4e1;
-  --color-bl-candy: #ecd3d1;
-  --color-bl-lilac: #e9dfe8;
+  /* Washes of the shop's own accent colour, so changing the theme in the dashboard recolours them all. */
+  --color-bl-rose: color-mix(in oklab, var(--color-brand-yellow) 11%, var(--color-brand-paper));
+  --color-bl-candy: color-mix(in oklab, var(--color-brand-yellow) 22%, var(--color-brand-paper));
+  --color-bl-lilac: color-mix(in oklab, var(--color-brand-yellow) 17%, var(--color-brand-paper));
   --color-bl-peach: #f5e6da;
   --color-bl-mint: #e1e9e1;
   --color-bl-butter: #f3ebd8;
   --color-bl-sky: #e0e7ec;
-  --color-bl-berry: #8f3d58;
+  --color-bl-berry: color-mix(in oklab, var(--color-brand-yellow) 82%, var(--color-brand-ink));
   --color-bl-gold: #b8945f;
   --font-script: var(--font-blush-script), "Cormorant Garamond", Georgia, serif;
 }
@@ -189,8 +190,8 @@ html[lang="ur"] body {
 html[data-style="blush"] {
   --radius: 0.375rem;
   --color-brand-mist: color-mix(in oklab, var(--color-brand-yellow) 6%, #fffdfb);
-  --shadow-lift: 0 1px 2px rgb(52 32 42 / 0.05), 0 18px 36px -18px rgb(52 32 42 / 0.28);
-  --shadow-soft: 0 1px 2px rgb(52 32 42 / 0.04), 0 8px 22px -14px rgb(52 32 42 / 0.18);
+  --shadow-lift: 0 1px 2px rgb(38 27 58 / 0.05), 0 18px 36px -18px rgb(38 27 58 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(38 27 58 / 0.04), 0 8px 22px -14px rgb(38 27 58 / 0.18);
 }
 
 html[data-style="blush"] body {
@@ -358,13 +359,13 @@ html[data-style="blush"] .text-link {
   min-width: 0;
   border-radius: 0.5rem;
   background: #fff;
-  box-shadow: 0 0 0 1px rgb(52 32 42 / 0.07), 0 1px 2px rgb(52 32 42 / 0.04);
+  box-shadow: 0 0 0 1px rgb(38 27 58 / 0.07), 0 1px 2px rgb(38 27 58 / 0.04);
   transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 520ms;
 }
 .bl-card:hover,
 .bl-card:focus-within {
   transform: translateY(-4px);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-bl-gold) 55%, transparent), 0 26px 40px -24px rgb(52 32 42 / 0.4);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-bl-gold) 55%, transparent), 0 26px 40px -24px rgb(38 27 58 / 0.4);
 }
 .bl-card .bl-media {
   overflow: hidden;

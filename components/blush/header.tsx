@@ -36,7 +36,7 @@ function SearchBox({ id, className, autoFocus }: { id: string; className?: strin
         placeholder={focused ? "Search the shop" : `Search “${IDEAS[index]}”`}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="h-11 w-full rounded-md border-0 bg-white pr-14 pl-4 text-sm text-brand-ink shadow-[inset_0_0_0_1px_rgb(52_32_42/0.2)] outline-none transition-shadow placeholder:text-brand-ink/45 focus:shadow-[inset_0_0_0_1.5px_var(--color-brand-ink)]"
+        className="h-11 w-full rounded-md border-0 bg-white pr-14 pl-4 text-sm text-brand-ink shadow-[inset_0_0_0_1px_rgb(38_27_58/0.2)] outline-none transition-shadow placeholder:text-brand-ink/45 focus:shadow-[inset_0_0_0_1.5px_var(--color-brand-ink)]"
       />
       <button type="submit" aria-label="Search" className="absolute top-1 right-1 grid size-9 place-items-center rounded-[0.3rem] bg-brand-ink text-brand-paper outline-none transition-colors duration-300 hover:bg-brand-yellow focus-visible:ring-3 focus-visible:ring-ring/40">
         <Search aria-hidden className="size-4" strokeWidth={1.8} />
@@ -162,7 +162,7 @@ export function BlushHeader({ name, announcement, depts, total }: { name: string
             )}
           >
             <div className="store-wrap pb-6">
-              <div className="rounded-md border border-brand-ink/10 bg-brand-paper p-6 shadow-[0_30px_60px_-30px_rgb(52_32_42/0.35)]">
+              <div className="rounded-md border border-brand-ink/10 bg-brand-paper p-6 shadow-[0_30px_60px_-30px_rgb(38_27_58/0.35)]">
                 <div className="grid grid-cols-5 gap-x-4 gap-y-1">
                   {shown.map((dept) => {
                     const meta = deptOf(dept.name);

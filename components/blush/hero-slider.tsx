@@ -19,7 +19,7 @@ export function HeroSlider({ slides, label, className }: { slides: ReactNode[]; 
   }, [paused, count]);
 
   const go = (n: number) => setIndex(((n % count) + count) % count);
-  const arrow = "absolute top-1/2 z-20 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-brand-paper/90 text-brand-ink shadow-[0_8px_20px_-10px_rgb(52_32_42/0.5)] outline-none transition-opacity duration-300 hover:bg-brand-paper focus-visible:ring-3 focus-visible:ring-ring/40 md:grid";
+  const arrow = "absolute top-1/2 z-20 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-brand-paper/90 text-brand-ink shadow-[0_8px_20px_-10px_rgb(38_27_58/0.5)] outline-none transition-opacity duration-300 hover:bg-brand-paper focus-visible:ring-3 focus-visible:ring-ring/40 md:grid";
 
   return (
     <section

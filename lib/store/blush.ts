@@ -16,23 +16,23 @@ export type Dept = {
 
 const DEPTS: Record<string, Dept> = {
   "Skincare & Face": { icon: "droplets", tone: "#e1e9e1", deep: "#5f7d64", blurb: "Masks, patches and tools for a calmer skincare ritual." },
-  "Makeup & Tools": { icon: "brush", tone: "#f4e2df", deep: "#a8506b", blurb: "Brushes, sponges, lashes and everything for the vanity." },
-  "Hair Care": { icon: "wand", tone: "#e9dfe8", deep: "#7d5a85", blurb: "Brushes, rollers, curl sets and wraps for healthy-looking hair." },
-  "Hair Accessories": { icon: "flower", tone: "#efd5d3", deep: "#9c4a62", blurb: "Claw clips, scrunchies, bows and headbands in soft colours." },
+  "Makeup & Tools": { icon: "brush", tone: "#f0e0f0", deep: "#9a4f93", blurb: "Brushes, sponges, lashes and everything for the vanity." },
+  "Hair Care": { icon: "wand", tone: "#e8e0f5", deep: "#6a45b0", blurb: "Brushes, rollers, curl sets and wraps for healthy-looking hair." },
+  "Hair Accessories": { icon: "flower", tone: "#e4d6f2", deep: "#7a52b8", blurb: "Claw clips, scrunchies, bows and headbands in soft colours." },
   Nails: { icon: "hand-heart", tone: "#f5e5d8", deep: "#a9663f", blurb: "Files, kits and nail art for a neat manicure at home." },
   "Body & Self-care": { icon: "bath", tone: "#e0e7ec", deep: "#55728a", blurb: "Bath, foot care and soft little treats for you." },
   "Beauty Sets": { icon: "crown", tone: "#f3ebd8", deep: "#9a7a3c", blurb: "Ready-made sets, so the hard choosing is done." },
-  "Jewelry & Charms": { icon: "gem", tone: "#e9dfe8", deep: "#7d5a85", blurb: "Bracelets and charms to wear, stack and share." },
+  "Jewelry & Charms": { icon: "gem", tone: "#e8e0f5", deep: "#6a45b0", blurb: "Bracelets and charms to wear, stack and share." },
   "Bags & Accessories": { icon: "bag", tone: "#f5e5d8", deep: "#a9663f", blurb: "Mini bags, pouches, wallets and everyday extras." },
   "Stationery & Study": { icon: "pencil", tone: "#e0e7ec", deep: "#55728a", blurb: "Considered pens, pencils, pouches and study extras." },
   "Journaling & Crafts": { icon: "notebook", tone: "#f3ebd8", deep: "#9a7a3c", blurb: "Diaries, stickers, washi tape and creative kits." },
   "Phone & Desk": { icon: "phone", tone: "#e1e9e1", deep: "#5f7d64", blurb: "Stands, grips and tidy-ups for your phone and desk." },
   "Travel & Daily": { icon: "luggage", tone: "#e0e7ec", deep: "#55728a", blurb: "Lunch bags, bottles and carry-everywhere helpers." },
-  "Gifts & Wrapping": { icon: "gift", tone: "#efd5d3", deep: "#9c4a62", blurb: "Cards, tags, ribbons and boxes to wrap it beautifully." },
-  "Fun & Fidgets": { icon: "gamepad", tone: "#e9dfe8", deep: "#7d5a85", blurb: "Clickers, pop-its and little things to play with." },
+  "Gifts & Wrapping": { icon: "gift", tone: "#e4d6f2", deep: "#7a52b8", blurb: "Cards, tags, ribbons and boxes to wrap it beautifully." },
+  "Fun & Fidgets": { icon: "gamepad", tone: "#e8e0f5", deep: "#6a45b0", blurb: "Clickers, pop-its and little things to play with." },
 };
 
-const FALLBACK: Dept = { icon: "sparkles", tone: "#f4e2df", deep: "#a8506b", blurb: "Beautiful everyday things." };
+const FALLBACK: Dept = { icon: "sparkles", tone: "#f0e0f0", deep: "#9a4f93", blurb: "Beautiful everyday things." };
 
 export function deptOf(category: string): Dept {
   return DEPTS[category] ?? FALLBACK;
@@ -55,7 +55,7 @@ export function codeHash(code: string): number {
   return hash;
 }
 
-const PASTELS = ["#f4e2df", "#e9dfe8", "#f5e5d8", "#e1e9e1", "#f3ebd8", "#e0e7ec", "#efd5d3"];
+const PASTELS = ["#f0e0f0", "#e8e0f5", "#f5e5d8", "#e1e9e1", "#f3ebd8", "#e0e7ec", "#e4d6f2"];
 
 /** The pastel behind a product that has no photo yet. Mostly its department's own colour, with some variety. */
 export function artTone(category: string, code: string): string {

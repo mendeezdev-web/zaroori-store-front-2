@@ -1,5 +1,5 @@
 {
-  "name": "rosalune-store",
+  "name": "wisteria-store",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3001",
