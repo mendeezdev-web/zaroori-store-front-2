@@ -9,7 +9,7 @@ import { cleanBase, cleanHost, readHost } from "@/lib/store/host";
 
 /** The store this website shows when the address does not name one. */
 function defaultSlug(): string {
-  return (process.env.STORE_SLUG || "blossom").trim().toLowerCase();
+  return (process.env.STORE_SLUG || "rosalune").trim().toLowerCase();
 }
 
 /** Set STORE_BASE_DOMAIN (for example yourshop.com) to serve every store from this one website. Empty keeps one store per website. */

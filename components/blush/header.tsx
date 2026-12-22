@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronRight, LayoutGrid, Menu, Search, ShoppingBag, UserRound } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, Search, ShoppingBag, UserRound } from "lucide-react";
 
 import { DeptGlyph } from "@/components/blush/art";
 import { BlushLogo } from "@/components/blush/logo";
@@ -15,18 +15,18 @@ import { cn } from "@/lib/utils";
 
 type Dept = { name: string; count: number };
 
-const IDEAS = ["claw clips", "sheet masks", "scrunchies", "gel pens", "makeup brushes", "bracelets", "lip balm", "hair rollers"];
+const IDEAS = ["claw clips", "sheet masks", "scrunchies", "makeup brushes", "bracelets", "hair rollers", "nail files", "gift wrap"];
 
 function SearchBox({ id, className, autoFocus }: { id: string; className?: string; autoFocus?: boolean }) {
   const [index, setIndex] = useState(0);
   const [focused, setFocused] = useState(false);
   useEffect(() => {
-    const timer = setInterval(() => setIndex((n) => (n + 1) % IDEAS.length), 2600);
+    const timer = setInterval(() => setIndex((n) => (n + 1) % IDEAS.length), 3200);
     return () => clearInterval(timer);
   }, []);
   return (
     <form action="/shop" role="search" className={cn("group/search relative", className)}>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-bl-berry transition-transform duration-300 group-focus-within/search:scale-110" />
+      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-0 size-4 -translate-y-1/2 text-brand-ink/60" />
       <input
         id={id}
         type="search"
@@ -37,13 +37,15 @@ function SearchBox({ id, className, autoFocus }: { id: string; className?: strin
         placeholder={focused ? "Search the shop" : `Search “${IDEAS[index]}”`}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="h-11 w-full rounded-full border-0 bg-white pr-4 pl-11 text-sm font-medium text-brand-ink shadow-[inset_0_0_0_2px_rgb(255_95_162/0.28),0_8px_20px_-14px_rgb(181_21_90/0.5)] outline-none transition-shadow placeholder:text-brand-ink/45 focus:shadow-[inset_0_0_0_2px_var(--color-brand-yellow),0_10px_24px_-12px_rgb(181_21_90/0.6)]"
+        className="h-10 w-full rounded-none border-0 border-b border-brand-ink/20 bg-transparent pr-2 pl-7 text-sm text-brand-ink outline-none transition-colors placeholder:text-brand-ink/45 focus:border-brand-ink"
       />
     </form>
   );
 }
 
-/** The blush shop's header: a sliding announcement, the logo and search, then the departments with a big category menu. */
+const iconButton = "relative grid size-11 place-items-center rounded-full text-brand-ink outline-none transition-colors duration-300 hover:bg-brand-ink/5 focus-visible:ring-3 focus-visible:ring-ring/30";
+
+/** The soft shop's header: a thin announcement, the wordmark in the middle with search and the bag either side, then the departments. */
 export function BlushHeader({ name, announcement, depts, total }: { name: string; announcement: string; depts: Dept[]; total: number }) {
   const pathname = usePathname();
   const inCart = useSyncExternalStore(subscribeCart, cartCount, () => 0);
@@ -51,9 +53,10 @@ export function BlushHeader({ name, announcement, depts, total }: { name: string
   const [mega, setMega] = useState(false);
   const [searching, setSearching] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [bump, setBump] = useState(0);
-  const last = useRef(inCart);
+  const [line, setLine] = useState(0);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const messages = [announcement, "Cash on delivery", "Easy replacement if anything arrives damaged"].filter((text) => text.trim() !== "");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 6);
@@ -62,15 +65,15 @@ export function BlushHeader({ name, announcement, depts, total }: { name: string
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (messages.length < 2) return;
+    const timer = setInterval(() => setLine((n) => (n + 1) % messages.length), 5000);
+    return () => clearInterval(timer);
+  }, [messages.length]);
+
   // A new page shuts the menu panels.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the panels have to shut when the page underneath changes
   useEffect(() => { setMenu(false); setMega(false); setSearching(false); }, [pathname]);
-
-  // The bag jiggles when something is added to it.
-  useEffect(() => {
-    if (inCart > last.current) setBump((n) => n + 1);
-    last.current = inCart;
-  }, [inCart]);
 
   useEffect(() => {
     if (!mega) return;
@@ -80,98 +83,85 @@ export function BlushHeader({ name, announcement, depts, total }: { name: string
   }, [mega]);
 
   const openMega = () => { if (closeTimer.current) clearTimeout(closeTimer.current); setMega(true); };
-  const closeMega = () => { if (closeTimer.current) clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setMega(false), 140); };
+  const closeMega = () => { if (closeTimer.current) clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setMega(false), 160); };
 
   const cartIsPage = pathname === "/cart" || pathname.startsWith("/checkout");
   const cartLabel = inCart ? `Bag, ${inCart} items` : "Bag";
   const bag = (
     <>
-      <span key={bump} className={cn("inline-flex", bump > 0 && "bl-wiggle")}><ShoppingBag aria-hidden className="size-5" /></span>
+      <ShoppingBag aria-hidden className="size-5" strokeWidth={1.6} />
       {inCart > 0 && (
-        <span key={`n${inCart}`} className="bl-pop absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-brand-yellow px-1 text-[11px] leading-5 font-extrabold text-white shadow-sm tabular-nums">{inCart > 99 ? "99+" : inCart}</span>
+        <span key={`n${inCart}`} className="bl-pop absolute top-1 right-0.5 grid min-w-4.5 place-items-center rounded-full bg-brand-yellow px-1 text-[10px] leading-[1.125rem] font-semibold text-white tabular-nums">{inCart > 99 ? "99+" : inCart}</span>
       )}
     </>
   );
-  const bagClass = "relative grid size-11 place-items-center rounded-full bg-white text-brand-ink shadow-[inset_0_0_0_2px_rgb(255_95_162/0.28)] outline-none transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_2px_var(--color-brand-yellow),0_10px_20px_-10px_rgb(181_21_90/0.6)] focus-visible:ring-3 focus-visible:ring-ring/30";
 
   const shown = depts.filter((dept) => dept.count > 0);
-  const ticker = [announcement, "Cash on delivery", "Pretty little things for girls and teens", "Easy to order, easy to love"].filter((line) => line.trim() !== "");
 
   return (
-    <header className={cn("sticky top-0 z-40 transition-shadow duration-300", scrolled ? "shadow-[0_12px_30px_-18px_rgb(181_21_90/0.55)]" : "")}>
-      <div className="overflow-hidden bg-[linear-gradient(90deg,var(--color-brand-yellow),color-mix(in_oklab,var(--color-brand-yellow)_55%,#ff8a5c),var(--color-brand-yellow))] py-1.5 text-xs font-bold text-white">
-        <div className="bl-marquee" aria-label={announcement}>
-          {[0, 1].map((copy) => (
-            <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
-              {[...ticker, ...ticker].map((line, index) => (
-                <span key={`${copy}-${index}`} className="flex items-center whitespace-nowrap">
-                  <span className="px-6">{line}</span>
-                  <span aria-hidden className="bl-sparkle text-[0.8em] text-white/80" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
+    <header className="sticky top-0 z-40">
+      <div className="bg-brand-ink px-4 py-2 text-center text-[10.5px] font-medium tracking-[0.22em] text-brand-paper uppercase">
+        <p key={line} className="bl-fade" aria-live="off">{messages[line % Math.max(messages.length, 1)]}</p>
       </div>
 
-      <div className="bl-glass border-b border-brand-yellow/15">
-        <div className="store-wrap flex h-[4.1rem] items-center gap-2 md:gap-3">
-          <button type="button" aria-label="Open menu" aria-expanded={menu} className="-ml-1 grid size-11 place-items-center rounded-full text-brand-ink outline-none transition-colors hover:bg-brand-yellow/10 focus-visible:ring-3 focus-visible:ring-ring/30 lg:hidden" onClick={() => setMenu(true)}>
-            <Menu className="size-5.5" />
-          </button>
-          <Link href="/" aria-label={`${name} home`} className="mr-auto rounded-xl text-[1.15rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/30 lg:mr-2">
+      <div className={cn("bl-glass border-b transition-colors duration-300", scrolled ? "border-brand-ink/12" : "border-transparent")}>
+        <div className="store-wrap grid h-[4.25rem] grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="flex items-center">
+            <button type="button" aria-label="Open menu" aria-expanded={menu} className={cn(iconButton, "-ml-2 lg:hidden")} onClick={() => setMenu(true)}>
+              <Menu className="size-5" strokeWidth={1.6} />
+            </button>
+            <SearchBox id="blush-search" className="hidden w-full max-w-[17rem] lg:block" />
+          </div>
+          <Link href="/" aria-label={`${name} home`} className="rounded-sm px-1 py-2 text-[1.2rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/30 md:text-[1.45rem]">
             <BlushLogo name={name} />
           </Link>
-          <SearchBox id="blush-search" className="hidden max-w-xl flex-1 md:block" />
-          <button type="button" aria-label="Search" aria-expanded={searching} className="grid size-11 place-items-center rounded-full text-brand-ink outline-none transition-colors hover:bg-brand-yellow/10 focus-visible:ring-3 focus-visible:ring-ring/30 md:hidden" onClick={() => setSearching((v) => !v)}>
-            <Search className="size-5" />
-          </button>
-          <Link href="/account" aria-label="Your account" className={cn(bagClass, "max-sm:hidden")}>
-            <UserRound aria-hidden className="size-5" />
-          </Link>
-          {cartIsPage ? (
-            <Link href="/cart" aria-label={cartLabel} className={bagClass}>{bag}</Link>
-          ) : (
-            <button type="button" aria-label={cartLabel} className={bagClass} onClick={openCart}>{bag}</button>
-          )}
+          <div className="flex items-center justify-end">
+            <button type="button" aria-label="Search" aria-expanded={searching} className={cn(iconButton, "lg:hidden")} onClick={() => setSearching((v) => !v)}>
+              <Search className="size-5" strokeWidth={1.6} />
+            </button>
+            <Link href="/account" aria-label="Your account" className={cn(iconButton, "max-sm:hidden")}>
+              <UserRound aria-hidden className="size-5" strokeWidth={1.6} />
+            </Link>
+            {cartIsPage ? (
+              <Link href="/cart" aria-label={cartLabel} className={cn(iconButton, "-mr-2")}>{bag}</Link>
+            ) : (
+              <button type="button" aria-label={cartLabel} className={cn(iconButton, "-mr-2")} onClick={openCart}>{bag}</button>
+            )}
+          </div>
         </div>
-        {searching && <div className="store-wrap bl-in pb-3 md:hidden"><SearchBox id="blush-search-small" autoFocus /></div>}
+        {searching && <div className="store-wrap bl-fade pb-3 lg:hidden"><SearchBox id="blush-search-small" autoFocus /></div>}
 
-        <nav aria-label="Departments" className="relative hidden border-t border-brand-yellow/10 lg:block" onMouseEnter={openMega} onMouseLeave={closeMega}>
-          <div className="store-wrap flex h-12 items-center gap-1 text-[13px] font-extrabold">
+        <nav aria-label="Departments" className="relative hidden border-t border-brand-ink/8 lg:block" onMouseEnter={openMega} onMouseLeave={closeMega}>
+          <div className="store-wrap flex h-11 items-center justify-center gap-7 text-[11px] font-medium tracking-[0.17em] uppercase xl:gap-9">
             <button
               type="button"
               aria-expanded={mega}
               aria-controls="blush-mega"
               onClick={() => setMega((v) => !v)}
-              className="mr-2 inline-flex h-9 items-center gap-2 rounded-full bg-brand-yellow px-4 text-white shadow-[0_8px_18px_-10px_var(--color-brand-yellow)] outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="inline-flex items-center gap-1.5 text-brand-ink outline-none transition-colors hover:text-brand-yellow focus-visible:ring-3 focus-visible:ring-ring/30"
             >
-              <LayoutGrid aria-hidden className="size-4" />
-              All categories
-              <ChevronDown aria-hidden className={cn("size-4 transition-transform duration-300", mega && "rotate-180")} />
+              Shop all
+              <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-500", mega && "rotate-180")} />
             </button>
-            {shown.slice(0, 7).map((dept) => (
-              <Link key={dept.name} href={shopHref({ category: dept.name })} className="group/nav relative rounded-full px-3 py-2 whitespace-nowrap text-brand-ink outline-none transition-colors hover:text-bl-berry focus-visible:ring-3 focus-visible:ring-ring/30">
+            {shown.slice(0, 6).map((dept) => (
+              <Link key={dept.name} href={shopHref({ category: dept.name })} className="bl-link whitespace-nowrap text-brand-ink/80 outline-none transition-colors hover:text-brand-ink focus-visible:ring-3 focus-visible:ring-ring/30">
                 {dept.name}
-                <span aria-hidden className="absolute inset-x-3 bottom-1 h-0.5 origin-left scale-x-0 rounded-full bg-brand-yellow transition-transform duration-300 group-hover/nav:scale-x-100" />
               </Link>
             ))}
-            <Link href="/sale" className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-bl-berry outline-none hover:bg-brand-yellow/10 focus-visible:ring-3 focus-visible:ring-ring/30">
-              <span aria-hidden className="bl-sparkle bl-twinkle" /> Sale
-            </Link>
+            <Link href="/sale" className="bl-link text-brand-yellow outline-none focus-visible:ring-3 focus-visible:ring-ring/30">Sale</Link>
           </div>
 
           <div
             id="blush-mega"
             aria-hidden={!mega}
             className={cn(
-              "absolute inset-x-0 top-full origin-top transition-[opacity,transform,visibility] duration-300 ease-out",
-              mega ? "visible translate-y-0 scale-100 opacity-100" : "invisible -translate-y-2 scale-[0.985] opacity-0",
+              "absolute inset-x-0 top-full origin-top transition-[opacity,transform,visibility] duration-500 ease-out",
+              mega ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1.5 opacity-0",
             )}
           >
             <div className="store-wrap pb-6">
-              <div className="rounded-[2rem] bg-white p-5 shadow-[0_30px_60px_-24px_rgb(181_21_90/0.5)] ring-1 ring-brand-yellow/15">
-                <div className="grid grid-cols-5 gap-3">
+              <div className="rounded-md border border-brand-ink/10 bg-brand-paper p-6 shadow-[0_30px_60px_-30px_rgb(52_32_42/0.35)]">
+                <div className="grid grid-cols-5 gap-x-4 gap-y-1">
                   {shown.map((dept) => {
                     const meta = deptOf(dept.name);
                     return (
@@ -179,23 +169,22 @@ export function BlushHeader({ name, announcement, depts, total }: { name: string
                         key={dept.name}
                         href={shopHref({ category: dept.name })}
                         tabIndex={mega ? 0 : -1}
-                        className="group/tile flex items-center gap-3 rounded-2xl p-3 outline-none transition-all duration-200 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/30"
-                        style={{ background: meta.tone }}
+                        className="group/tile flex items-center gap-3 rounded-md p-2.5 outline-none transition-colors duration-300 hover:bg-brand-ink/[0.035] focus-visible:ring-3 focus-visible:ring-ring/30"
                       >
-                        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white shadow-sm transition-transform duration-300 group-hover/tile:rotate-12 group-hover/tile:scale-110" style={{ color: meta.deep }}>
-                          <DeptGlyph category={dept.name} className="size-5" />
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full transition-transform duration-500 group-hover/tile:scale-105" style={{ background: meta.tone, color: meta.deep }}>
+                          <DeptGlyph category={dept.name} className="size-[1.1rem]" strokeWidth={1.5} />
                         </span>
                         <span className="min-w-0">
-                          <span className="block truncate text-[13px] font-extrabold text-brand-ink">{dept.name}</span>
-                          <span className="block text-[11px] font-semibold text-brand-ink/55">{dept.count} {dept.count === 1 ? "item" : "items"}</span>
+                          <span className="block truncate text-[13px] font-medium text-brand-ink">{dept.name}</span>
+                          <span className="block text-[11px] text-brand-ink/50">{dept.count} {dept.count === 1 ? "piece" : "pieces"}</span>
                         </span>
                       </Link>
                     );
                   })}
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-brand-ink/8 pt-4 text-sm">
-                  <span className="font-semibold text-brand-ink/60">{total} pretty things and counting</span>
-                  <Link href="/shop" tabIndex={mega ? 0 : -1} className="inline-flex items-center gap-1 font-extrabold text-bl-berry hover:underline">Shop everything <ChevronRight aria-hidden className="size-4" /></Link>
+                <div className="mt-4 flex items-center justify-between border-t border-brand-ink/10 pt-4 text-sm">
+                  <span className="text-brand-ink/55">{total} pieces, chosen with care</span>
+                  <Link href="/shop" tabIndex={mega ? 0 : -1} className="bl-link inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.17em] text-brand-ink uppercase">Shop everything <ChevronRight aria-hidden className="size-3.5" /></Link>
                 </div>
               </div>
             </div>
@@ -205,29 +194,29 @@ export function BlushHeader({ name, announcement, depts, total }: { name: string
 
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="gap-0 bg-brand-paper p-0">
-          <SheetHeader className="border-b border-brand-yellow/15 px-5 py-4">
-            <SheetTitle className="text-xl leading-none"><BlushLogo name={name} /></SheetTitle>
+          <SheetHeader className="border-b border-brand-ink/10 px-5 py-5">
+            <SheetTitle className="text-lg leading-none"><BlushLogo name={name} /></SheetTitle>
             <SheetDescription className="sr-only">Menu</SheetDescription>
           </SheetHeader>
           <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
             <SearchBox id="blush-menu-search" />
-            <p className="eyebrow mt-6">Shop by category</p>
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
+            <p className="eyebrow mt-7">Shop by category</p>
+            <div className="mt-2 grid">
               {shown.map((dept, index) => {
                 const meta = deptOf(dept.name);
                 return (
-                  <Link key={dept.name} href={shopHref({ category: dept.name })} onClick={() => setMenu(false)} className="bl-in flex items-center gap-2.5 rounded-2xl p-2.5" style={{ background: meta.tone, "--d": `${index * 35}ms` } as React.CSSProperties}>
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white" style={{ color: meta.deep }}><DeptGlyph category={dept.name} className="size-4.5" /></span>
-                    <span className="text-[12.5px] leading-tight font-extrabold text-brand-ink">{dept.name}</span>
+                  <Link key={dept.name} href={shopHref({ category: dept.name })} onClick={() => setMenu(false)} className="bl-in flex items-center gap-3 border-b border-brand-ink/8 py-3" style={{ "--d": `${index * 30}ms` } as React.CSSProperties}>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full" style={{ background: meta.tone, color: meta.deep }}><DeptGlyph category={dept.name} className="size-4" strokeWidth={1.5} /></span>
+                    <span className="text-[14px] font-medium text-brand-ink">{dept.name}</span>
+                    <ChevronRight aria-hidden className="ml-auto size-4 text-brand-ink/30" />
                   </Link>
                 );
               })}
             </div>
-            <nav aria-label="More" className="mt-6 grid text-[15px] font-bold">
+            <nav aria-label="More" className="mt-6 grid text-[13px] text-brand-ink/75">
               {[{ href: "/shop", label: "Shop everything" }, { href: "/sale", label: "Sale" }, { href: "/order", label: "Track an order" }, { href: "/delivery", label: "Delivery & COD" }, { href: "/returns", label: "Returns" }, { href: "/contact", label: "Contact us" }].map((item) => (
-                <Link key={item.href} href={item.href} onClick={() => setMenu(false)} className="flex items-center justify-between border-b border-brand-ink/8 py-3.5 last:border-0">
+                <Link key={item.href} href={item.href} onClick={() => setMenu(false)} className="py-2.5">
                   {item.label}
-                  <ChevronRight aria-hidden className="size-4 text-brand-ink/30" />
                 </Link>
               ))}
             </nav>

@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Eye } from "lucide-react";
 
-import { ProductArt, DeptGlyph } from "@/components/blush/art";
+import { ProductArt } from "@/components/blush/art";
 import { BlushAdd } from "@/components/blush/add-button";
 import { Reveal } from "@/components/blush/reveal";
 import { Price } from "@/components/store/price";
@@ -12,7 +11,7 @@ import { deptOf } from "@/lib/store/blush";
 import { cn } from "@/lib/utils";
 
 const LOW_STOCK = 5;
-const pill = "whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] leading-none font-extrabold shadow-sm";
+const pill = "whitespace-nowrap rounded-[2px] px-2 py-1.5 text-[9.5px] leading-none font-semibold tracking-[0.14em] uppercase";
 
 /** A product as the blush shop lists it: a tall photo with its badges, the name, the price and an Add to bag pill. */
 export function BlushCard({ product, className }: { product: StoreProduct; className?: string }) {
@@ -22,7 +21,7 @@ export function BlushCard({ product, className }: { product: StoreProduct; class
   const dept = deptOf(product.category);
   return (
     <article className={cn("bl-card group", className)}>
-      <Link href={`/shop/${encodeURIComponent(product.code)}`} className="block rounded-[1.5rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/30">
+      <Link href={`/shop/${encodeURIComponent(product.code)}`} className="block rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30">
         <div className="bl-media relative aspect-[4/5]" style={{ background: dept.tone }}>
           {product.image_url ? (
             // Signed store photo. next/image would need a remote pattern for every Supabase host.
@@ -31,28 +30,25 @@ export function BlushCard({ product, className }: { product: StoreProduct; class
             <ProductArt code={product.code} category={product.category} />
           )}
           <span className="absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1.5">
-            {soon && <span className={cn(pill, "bg-white/95 text-bl-berry")}>Coming soon</span>}
-            {!soon && product.rank != null && <span className={cn(pill, "bg-brand-ink text-white")}>#{product.rank} seller</span>}
+            {soon && <span className={cn(pill, "bg-brand-paper/95 text-brand-ink")}>Coming soon</span>}
+            {!soon && product.rank != null && <span className={cn(pill, "bg-brand-ink text-brand-paper")}>#{product.rank} seller</span>}
             {off != null && !soon && <span className={cn(pill, "bg-brand-yellow text-white")}>−{off}%</span>}
           </span>
-          {!soon && product.is_new && product.rank == null && <span className={cn(pill, "absolute top-2.5 right-2.5 z-10 bg-bl-butter text-brand-ink")}>New</span>}
-          {low && <span className={cn(pill, "absolute bottom-2.5 left-2.5 z-10 bg-white/95 text-[#a1560b]")}>Only {product.stock_qty} left</span>}
-          <span className="bl-quick bl-glass absolute right-2.5 bottom-2.5 z-10 hidden items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-extrabold text-brand-ink md:inline-flex">
-            <Eye aria-hidden className="size-3.5" /> Quick look
+          {!soon && product.is_new && product.rank == null && <span className={cn(pill, "absolute top-2.5 right-2.5 z-10 bg-brand-paper/95 text-brand-ink")}>New</span>}
+          {low && <span className={cn(pill, "absolute bottom-2.5 left-2.5 z-10 bg-brand-paper/95 text-[#8a4b12]")}>Only {product.stock_qty} left</span>}
+          <span className="bl-quick bl-glass absolute inset-x-2.5 bottom-2.5 z-10 hidden items-center justify-center rounded-[2px] py-2.5 text-[10px] font-semibold tracking-[0.2em] text-brand-ink uppercase md:inline-flex">
+            Quick look
           </span>
         </div>
-        <div className="px-3.5 pt-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold" style={{ color: dept.deep }}>
-            <DeptGlyph category={product.category} className="size-3.5" />
-            {product.category}
-          </p>
-          <h3 className="mt-1 line-clamp-2 min-h-[2.5em] text-[0.9rem] leading-snug font-bold text-brand-ink">{product.name}</h3>
+        <div className="pt-3.5">
+          <p className="text-[10px] font-medium tracking-[0.18em] uppercase" style={{ color: dept.deep }}>{product.category}</p>
+          <h3 className="mt-1.5 line-clamp-2 min-h-[2.6em] text-[0.9rem] leading-[1.3] font-medium text-brand-ink">{product.name}</h3>
         </div>
       </Link>
-      <div className="mt-auto grid gap-2.5 px-3.5 pt-2 pb-3.5">
-        <Price amount={product.sell_price} compare={product.compare_at} className="font-serif text-[1.1rem] tabular-nums" />
+      <div className="mt-auto grid gap-3 pt-2.5 pb-1">
+        <Price amount={product.sell_price} compare={product.compare_at} className="font-serif text-[1.2rem] font-semibold tabular-nums" />
         {soon ? (
-          <span className="inline-flex h-10 w-full items-center justify-center rounded-full bg-brand-ink/5 text-[13px] font-extrabold text-brand-ink/55">Coming soon</span>
+          <span className="inline-flex h-10 w-full items-center justify-center rounded-[2px] bg-brand-ink/[0.04] text-[10.5px] font-semibold tracking-[0.17em] text-brand-ink/50 uppercase">Coming soon</span>
         ) : (
           <BlushAdd code={product.code} name={product.name} price={product.sell_price} />
         )}

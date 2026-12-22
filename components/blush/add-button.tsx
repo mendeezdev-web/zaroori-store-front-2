@@ -8,7 +8,7 @@ import { addToCart, openCart } from "@/lib/store/cart";
 import { trackPixel } from "@/lib/store/pixels";
 import { cn } from "@/lib/utils";
 
-/** The pill under a blush product card. Puts one in the bag, pops, and says so. */
+/** The button under a blush product card. Puts one in the bag, pops, and says so. */
 export function BlushAdd({ code, name, price, className }: { code: string; name: string; price: number; className?: string }) {
   const [added, setAdded] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -20,8 +20,8 @@ export function BlushAdd({ code, name, price, className }: { code: string; name:
         type="button"
         aria-label={`Add ${name} to bag`}
         className={cn(
-          "inline-flex h-10 w-full items-center justify-center gap-2 rounded-full text-[13px] font-extrabold outline-none transition-[background-color,color,box-shadow,transform] duration-200 focus-visible:ring-3 focus-visible:ring-ring/30 active:scale-[0.97]",
-          added ? "bg-success text-white" : "bg-bl-rose text-brand-ink hover:bg-brand-yellow hover:text-white hover:shadow-[0_8px_18px_-8px_var(--color-brand-yellow)]",
+          "inline-flex h-10 w-full items-center justify-center gap-2 rounded-[2px] text-[10.5px] font-semibold tracking-[0.17em] uppercase outline-none transition-[background-color,color,box-shadow] duration-300 focus-visible:ring-3 focus-visible:ring-ring/30 active:scale-[0.985]",
+          added ? "bg-success text-white" : "text-brand-ink shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-brand-ink)_30%,transparent)] hover:bg-brand-ink hover:text-brand-paper hover:shadow-[inset_0_0_0_1px_var(--color-brand-ink)]",
           className,
         )}
         onClick={() => {
@@ -34,7 +34,7 @@ export function BlushAdd({ code, name, price, className }: { code: string; name:
         }}
       >
         <span key={added ? "done" : "idle"} className="bl-pop inline-flex">
-          {added ? <Check aria-hidden strokeWidth={3} className="size-4" /> : <ShoppingBag aria-hidden className="size-4" />}
+          {added ? <Check aria-hidden strokeWidth={3} className="size-4" /> : <ShoppingBag aria-hidden className="size-4" strokeWidth={1.6} />}
         </span>
         {added ? "Added" : "Add to bag"}
       </button>

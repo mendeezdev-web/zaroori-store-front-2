@@ -35,7 +35,7 @@ function link(current: Record<string, string>, change: Record<string, string | n
   return query ? `/shop?${query}` : "/shop";
 }
 
-const side = "flex items-center gap-2.5 rounded-2xl px-3 py-2 text-[13px] font-bold transition-all duration-200 hover:bg-white hover:shadow-sm";
+const side = "flex items-center gap-2.5 rounded-sm px-3 py-2 text-[13px] font-medium text-brand-ink/80 transition-colors duration-300 hover:bg-brand-ink/[0.04] hover:text-brand-ink";
 
 /** The shop page of a blush store. */
 export async function BlushShop({ params }: { params: Params }) {
@@ -75,27 +75,24 @@ export async function BlushShop({ params }: { params: Params }) {
   const listed = categories.filter((item) => item.count > 0).sort((a, b) => deptOrder(a.name, b.name));
   const single = picked.length === 1 ? picked[0] : null;
   const meta = single ? deptOf(single) : null;
-  const title = q ? `Results for “${q}”` : single ?? "All pretty things";
+  const title = q ? `Results for “${q}”` : single ?? "The collection";
   const filtered = Boolean(q || category || minText || maxText || inStock);
   const band = PRICE_BANDS.find((item) => String(item.min ?? "") === minText && String(item.max ?? "") === maxText) ?? null;
 
   return (
     <div>
-      <section className="relative overflow-hidden" style={{ background: `linear-gradient(120deg, ${meta?.tone ?? "var(--color-bl-candy)"}, color-mix(in oklab, ${meta?.tone ?? "var(--color-bl-candy)"} 55%, #fff))` }}>
-        <span aria-hidden className="bl-blob absolute -top-20 -right-16 size-72 bg-white/45" />
-        <span aria-hidden className="bl-sparkle bl-twinkle absolute top-8 right-[22%] text-2xl" style={{ color: meta?.deep ?? "var(--color-brand-yellow)" }} />
-        <span aria-hidden className="bl-sparkle bl-twinkle absolute bottom-6 left-[44%] text-lg" style={{ color: meta?.deep ?? "var(--color-brand-yellow)", animationDelay: "1s" }} />
-        <div className="store-wrap relative py-8 md:py-12">
-          <nav aria-label="Breadcrumb" className="bl-in flex items-center gap-1.5 text-[13px] font-bold text-brand-ink/60">
-            <Link href="/" className="hover:text-bl-berry">Home</Link><ChevronRight aria-hidden className="size-3.5" />
-            <Link href="/shop" className={single ? "hover:text-bl-berry" : "text-brand-ink"}>Shop</Link>
+      <section className="relative overflow-hidden" style={{ background: meta?.tone ?? "var(--color-bl-rose)" }}>
+        <div className="store-wrap relative py-10 md:py-16">
+          <nav aria-label="Breadcrumb" className="bl-in flex items-center gap-1.5 text-[11px] font-medium tracking-[0.17em] text-brand-ink/60 uppercase">
+            <Link href="/" className="hover:text-brand-ink">Home</Link><ChevronRight aria-hidden className="size-3.5" />
+            <Link href="/shop" className={single ? "hover:text-brand-ink" : "text-brand-ink"}>Shop</Link>
             {single && <><ChevronRight aria-hidden className="size-3.5" /><span className="text-brand-ink">{single}</span></>}
           </nav>
-          <div className="mt-3 flex items-center gap-4">
-            {meta && single && <span className="bl-pop grid size-14 shrink-0 place-items-center rounded-full bg-white shadow-md md:size-16" style={{ color: meta.deep }}><DeptGlyph category={single} className="size-7 md:size-8" strokeWidth={1.7} /></span>}
+          <div className="mt-5 flex items-center gap-5">
+            {meta && single && <span className="bl-pop grid size-14 shrink-0 place-items-center rounded-full bg-brand-paper/75 md:size-16" style={{ color: meta.deep }}><DeptGlyph category={single} className="size-7 md:size-8" strokeWidth={1.3} /></span>}
             <div>
-              <h1 className="bl-in font-serif text-[2.2rem] leading-[1.02] break-words md:text-[3.2rem]" style={{ "--d": "80ms" } as React.CSSProperties}>{title}</h1>
-              <p className="bl-in mt-2 max-w-xl text-sm text-brand-ink/70 md:text-base" style={{ "--d": "160ms" } as React.CSSProperties}>{meta?.blurb ?? "Everything on the shelf, ready to ship first."}</p>
+              <h1 className="bl-in font-serif text-[2.6rem] leading-[1] break-words md:text-[4rem]" style={{ "--d": "100ms" } as React.CSSProperties}>{title}</h1>
+              <p className="bl-in mt-3 max-w-xl text-sm leading-[1.7] text-brand-ink/70 md:text-base" style={{ "--d": "200ms" } as React.CSSProperties}>{meta?.blurb ?? "Everything on the shelf, ready to ship first."}</p>
             </div>
           </div>
         </div>
@@ -107,14 +104,14 @@ export async function BlushShop({ params }: { params: Params }) {
             <div>
               <p className="eyebrow px-3">Categories</p>
               <ul className="mt-2 grid gap-0.5">
-                <li><Link href={link(current, { category: null, page: null })} aria-current={!single ? "true" : undefined} className={cn(side, !single && "bg-white text-bl-berry shadow-sm")}><span className="bl-sparkle text-brand-yellow" />All<span className="ml-auto text-xs font-semibold text-brand-ink/45">{everything.length}</span></Link></li>
+                <li><Link href={link(current, { category: null, page: null })} aria-current={!single ? "true" : undefined} className={cn(side, !single && "bg-brand-ink/[0.05] font-semibold text-brand-ink")}>All<span className="ml-auto text-xs font-semibold text-brand-ink/45">{everything.length}</span></Link></li>
                 {listed.map((item) => {
                   const dept = deptOf(item.name);
                   const on = single === item.name;
                   return (
                     <li key={item.name}>
-                      <Link href={link(current, { category: item.name, page: null })} aria-current={on ? "true" : undefined} className={cn(side, on && "bg-white text-bl-berry shadow-sm")}>
-                        <span className="grid size-6 shrink-0 place-items-center rounded-full" style={{ background: dept.tone, color: dept.deep }}><DeptGlyph category={item.name} className="size-3.5" /></span>
+                      <Link href={link(current, { category: item.name, page: null })} aria-current={on ? "true" : undefined} className={cn(side, on && "bg-brand-ink/[0.05] font-semibold text-brand-ink")}>
+                        <span className="grid size-6 shrink-0 place-items-center rounded-full" style={{ background: dept.tone, color: dept.deep }}><DeptGlyph category={item.name} className="size-3.5" strokeWidth={1.5} /></span>
                         <span className="truncate">{item.name}</span>
                         <span className="ml-auto text-xs font-semibold text-brand-ink/45 tabular-nums">{item.count}</span>
                       </Link>
@@ -143,8 +140,8 @@ export async function BlushShop({ params }: { params: Params }) {
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-bold text-brand-ink/65" aria-live="polite">
-              {products.length === 0 ? "No products" : `${(at - 1) * PER_PAGE + 1}–${Math.min(at * PER_PAGE, products.length)} of ${products.length} products`}
+            <p className="text-sm text-brand-ink/65" aria-live="polite">
+              {products.length === 0 ? "Nothing here" : `${(at - 1) * PER_PAGE + 1}–${Math.min(at * PER_PAGE, products.length)} of ${products.length} pieces`}
             </p>
             <div className="flex items-center gap-2">
               <div className="lg:hidden">
@@ -162,8 +159,8 @@ export async function BlushShop({ params }: { params: Params }) {
           {delivery?.freeOver ? <FreeDeliveryBar freeOver={delivery.freeOver} /> : null}
 
           {shown.length === 0 ? (
-            <div className="mt-8 grid place-items-center rounded-[2rem] bg-white px-6 py-16 text-center shadow-[0_0_0_1px_rgb(181_21_90/0.07)]">
-              <span className="bl-float grid size-16 place-items-center rounded-full bg-bl-rose text-bl-berry"><SearchX aria-hidden className="size-7" /></span>
+            <div className="mt-8 grid place-items-center rounded-md bg-bl-rose px-6 py-16 text-center">
+              <span className="grid size-16 place-items-center rounded-full bg-brand-paper/70 text-bl-berry"><SearchX aria-hidden className="size-7" strokeWidth={1.4} /></span>
               <p className="mt-4 font-serif text-2xl">Nothing matches that.</p>
               <p className="mt-2 max-w-xs text-sm text-brand-ink/60">Try another word, or take a filter off.</p>
               <Link href="/shop" className="bl-btn mt-6">Show everything</Link>

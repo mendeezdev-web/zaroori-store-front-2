@@ -96,7 +96,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
               <img src={photos[0]} alt={product.name} className="size-full object-contain" />
             ) : (
               blush ? (
-                <span className="absolute inset-5 overflow-hidden rounded-2xl"><ProductArt code={product.code} category={product.category} /></span>
+                <span className="absolute inset-5 overflow-hidden rounded-md"><ProductArt code={product.code} category={product.category} /></span>
               ) : (
                 <span className="mist grid size-full place-items-center rounded-2xl font-serif text-8xl text-brand-ink/20">{product.name.slice(0, 1)}</span>
               )

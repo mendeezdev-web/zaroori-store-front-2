@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Fraunces, Noto_Naskh_Arabic, Nunito_Sans, Pacifico } from "next/font/google";
+import { Bricolage_Grotesque, Cormorant_Garamond, Noto_Naskh_Arabic, Nunito_Sans } from "next/font/google";
 
 import { BlushBottomNav } from "@/components/blush/bottom-nav";
 import { BlushFooter } from "@/components/blush/footer";
@@ -43,26 +43,27 @@ const display = Bricolage_Grotesque({
   display: "swap",
 });
 
-// The pink shop's faces: a soft, curvy serif for headings and a loopy script for the logo and flourishes.
+// The soft shop's faces: a high-contrast serif for headings and its italic for the logo and quiet flourishes.
 // Declared for every store but only downloaded by a page that actually draws with them.
-const blushDisplay = Fraunces({
+const blushDisplay = Cormorant_Garamond({
   variable: "--font-blush-display",
   subsets: ["latin"],
-  axes: ["SOFT", "WONK"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   preload: false,
 });
 
-const blushScript = Pacifico({
+const blushScript = Cormorant_Garamond({
   variable: "--font-blush-script",
   subsets: ["latin"],
-  weight: "400",
+  weight: ["500", "600"],
+  style: ["italic"],
   display: "swap",
   preload: false,
 });
 
-// The pink shop's colours until its owner picks their own in the dashboard.
-const BLUSH = { accent: "#ff5fa2", ink: "#3d0f2f", paper: "#fff6fa" };
+// The soft shop's colours until its owner picks their own in the dashboard.
+const BLUSH = { accent: "#a8506b", ink: "#34202a", paper: "#fbf6f3" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const [shop, details, style] = await Promise.all([storefront(), storeDetails(), storeStyle()]);

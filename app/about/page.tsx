@@ -14,13 +14,13 @@ export default async function AboutPage() {
       <div className="store-wrap py-10 md:py-16">
         <PageIntro
           eyebrow="About"
-          title={`${shop.name} is a little shop of pretty things.`}
-          lede="Hair accessories, skincare tools, jewellery, stationery and gifts for girls and teens. The price on the page is the price you pay."
+          title={`${shop.name} is a small shop for everyday beauty.`}
+          lede="Skincare tools, hair accessories, jewellery, stationery and gifts, chosen in soft colours at honest prices. The price on the page is the price you pay."
         />
         <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-5">
           <article className="panel p-6 md:p-8">
             <h2 className="font-serif text-2xl tracking-tight">What we sell</h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-brand-ink/65">Pastel hair clips and scrunchies, skincare tools and masks, bracelets and charms, pretty pens, diaries and gift wrap.</p>
+            <p className="mt-3 text-[15px] leading-relaxed text-brand-ink/65">Hair clips and scrunchies in soft colours, skincare tools and masks, bracelets and charms, pens, diaries and gift wrap.</p>
           </article>
           <article className="panel p-6 md:p-8">
             <h2 className="font-serif text-2xl tracking-tight">Coming soon</h2>
