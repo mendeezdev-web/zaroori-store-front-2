@@ -166,7 +166,7 @@ html[lang="ur"] body {
 }
 
 /* ==========================================================================================================
-   Blush: the soft, editorial layout a store switches on with theme.style = "blush" (the Wisteria look).
+   Blush: the soft, editorial layout a store switches on with theme.style = "blush" (the Rosalune look).
    Calm and quiet on purpose: a warm ivory page, deep aubergine ink, dusty rose and a touch of champagne gold,
    a high-contrast serif for headings, hairline borders, generous space and slow, gentle motion.
    Everything here is either inside html[data-style="blush"] or a bl-* class that only the blush components use,

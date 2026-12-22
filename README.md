@@ -1,6 +1,6 @@
-# Wisteria storefront
+# Rosalune storefront
 
-The customer-facing website for Wisteria, a beauty, hair and little-luxuries shop. It is the Zaroori storefront app with the soft "blush" layout switched on, and it opens the `wisteria` store by default.
+The customer-facing website for Rosalune, a beauty, hair and little-luxuries shop. It is the Zaroori storefront app with the soft "blush" layout switched on, and it opens the `rosalune` store by default.
 
 - Next.js (App Router), Tailwind v4, Supabase.
 - The shelf, prices, colours and announcement come from the store's row in the dashboard (Online Store). Nothing about the shop is hard-coded here.
