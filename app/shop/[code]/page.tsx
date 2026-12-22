@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { AddToCart } from "@/components/store/add-to-cart";
 import { ProductArt } from "@/components/blush/art";
+import { BlushProduct } from "@/components/blush/product";
 import { StickyBuy } from "@/components/blush/sticky-buy";
 import { StyledGrid } from "@/components/blush/card";
 import { percentOff } from "@/components/store/product-card";
@@ -61,6 +62,26 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
   const range = blush || isSetCategory(product.category) ? null : RANGES.find((item) => item.key === rangeOf(product.category)) ?? null;
   const rangeName = range ? `${shop.name} ${range.title}` : null;
   const note = product.rank != null ? `#${product.rank} this month` : undefined;
+
+  if (blush) {
+    // Other departments' products for the "You may also like" row, a few from each.
+    const others = (await listStoreProducts().catch(() => [])).filter((p) => p.category !== product.category && p.stock_qty > 0);
+    const seen = new Map<string, number>();
+    const more = others.filter((p) => { const n = seen.get(p.category) ?? 0; seen.set(p.category, n + 1); return n < 2; }).slice(0, 10);
+    return (
+      <BlushProduct
+        product={product}
+        photos={photos}
+        options={options}
+        description={extras.description ?? null}
+        reviews={{ average: reviews.average, count: reviews.count }}
+        delivery={delivery}
+        related={shows("related") ? related : []}
+        more={more}
+        reviewsNode={reviewsPart}
+      />
+    );
+  }
 
   const off = percentOff(product);
   const soldOut = product.stock_qty < 1;
