@@ -76,6 +76,7 @@ export function AccountAuth() {
             {mode === "register" && <span className={cn(hint, "text-[13px]")}>8 characters or more.</span>}
           </label>
         )}
+        {mode === "register" && <p className={cn(hint, "text-[13px]")}>Under 18? Ask a parent or guardian first, and use their phone number.</p>}
         {error && <p role="alert" className={errorBox}>{error}</p>}
         {note && <p role="status" className="rounded-xl bg-brand-ink/5 px-3.5 py-2.5 text-sm text-brand-ink/75">{note}</p>}
         <button type="submit" disabled={pending} className={submit}>

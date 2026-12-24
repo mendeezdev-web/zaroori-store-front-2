@@ -13,7 +13,10 @@ import { deliveryTerms, getStoreProduct, listStoreProducts } from "@/lib/server/
 import { Price } from "@/components/store/price";
 import { PlainText } from "@/components/store/plain-text";
 import { ProductGallery } from "@/components/store/product-gallery";
+import { ProductData, ProductShare } from "@/components/store/product-share";
 import { ProductReviews } from "@/components/store/product-reviews";
+import { Photo } from "@/components/store/photo";
+import { SafetyNotes } from "@/components/blush/safety-notes";
 import { WishlistButton } from "@/components/store/wishlist-button";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
@@ -35,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   return {
     title: { absolute: extras.seoTitle ?? `${product.name} · ${shop.name}` },
     description,
-    openGraph: { title: extras.seoTitle ?? product.name, description, images: product.image_url?.startsWith("/") ? [product.image_url] : undefined },
+    openGraph: { title: extras.seoTitle ?? product.name, description, images: product.image_url ? [product.image_url] : undefined },
   };
 }
 
@@ -69,17 +72,20 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
     const seen = new Map<string, number>();
     const more = others.filter((p) => { const n = seen.get(p.category) ?? 0; seen.set(p.category, n + 1); return n < 2; }).slice(0, 10);
     return (
-      <BlushProduct
-        product={product}
-        photos={photos}
-        options={options}
-        description={extras.description ?? null}
-        reviews={{ average: reviews.average, count: reviews.count }}
-        delivery={delivery}
-        related={shows("related") ? related : []}
-        more={more}
-        reviewsNode={reviewsPart}
-      />
+      <>
+        <ProductData product={product} photos={photos} description={extras.description} rating={reviews} />
+        <BlushProduct
+          product={product}
+          photos={photos}
+          options={options}
+          description={extras.description ?? null}
+          reviews={{ average: reviews.average, count: reviews.count }}
+          delivery={delivery}
+          related={shows("related") ? related : []}
+          more={more}
+          reviewsNode={reviewsPart}
+        />
+      </>
     );
   }
 
@@ -89,6 +95,7 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
 
   return (
     <div className="store-wrap py-6 md:py-8">
+      <ProductData product={product} photos={photos} description={extras.description} rating={reviews} />
       <Breadcrumb>
         <BreadcrumbList className="text-[13px]">
           <BreadcrumbItem><BreadcrumbLink render={<Link href="/" />} className="underline underline-offset-2">Home</BreadcrumbLink></BreadcrumbItem>
@@ -114,8 +121,9 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
               {product.compare_at != null && <Badge variant="sale" className="h-6 px-2.5">{off ? `−${off}%` : "Sale"}</Badge>}
             </span>
             {photos[0] ? (
-              // Signed store photo. next/image would need a remote pattern for every Supabase host.
-              <img src={photos[0]} alt={product.name} className="size-full object-contain" />
+              <span className="relative block size-full">
+                <Photo src={photos[0]} alt={product.name} sizes="(min-width: 768px) 50vw, 100vw" eager className="object-contain" />
+              </span>
             ) : (
               blush ? (
                 <span className="absolute inset-5 overflow-hidden rounded-md"><ProductArt code={product.code} category={product.category} /></span>
@@ -163,10 +171,12 @@ export default async function ProductPage({ params }: { params: Promise<{ code: 
             </nav>
           )}
           <div id="buy-box">
-            <AddToCart code={product.code} stock={product.stock_qty} price={product.sell_price} soldOutLabel={blush ? "Coming soon" : undefined} />
+            <AddToCart code={product.code} name={product.name} stock={product.stock_qty} price={product.sell_price} soldOutLabel={blush ? "Coming soon" : undefined} />
           </div>
           {blush && <StickyBuy code={product.code} name={product.name} price={product.sell_price} stock={product.stock_qty} />}
           <WishlistButton code={product.code} />
+          <ProductShare product={product} />
+          <SafetyNotes name={product.name} category={product.category} />
           {shows("note") && (
             <Card className="mt-5 rounded-2xl bg-(--color-brand-mist) p-4 ring-0 md:p-5">
             <ul className="grid gap-2 text-[13px] leading-relaxed">

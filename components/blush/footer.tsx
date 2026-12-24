@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { BlushLogo } from "@/components/blush/logo";
+import { waLink, waNumber } from "@/lib/store/checks";
 import { shopHref } from "@/lib/store/nav";
 
 type Contact = { email: string | null; phone: string | null; address: string | null };
@@ -19,6 +20,7 @@ const link = "text-brand-paper/70 transition-colors duration-300 hover:text-bran
 /** The soft shop's footer: deep aubergine, the wordmark, the departments, help links and the shop's contact details. */
 export function BlushFooter({ name, depts, contact }: { name: string; depts: string[]; contact: Contact }) {
   const hasContact = Boolean(contact.phone || contact.email || contact.address);
+  const whatsapp = waNumber(contact.phone);
   return (
     <footer className="mt-24 bg-brand-ink text-brand-paper max-md:pb-24 md:mt-32">
       <div className="store-wrap flex flex-col gap-12 py-14 md:py-20 lg:flex-row lg:justify-between">
@@ -46,6 +48,7 @@ export function BlushFooter({ name, depts, contact }: { name: string; depts: str
             <div className="col-span-2">
               <p className={heading}>Say hello</p>
               <address className="mt-4 grid gap-3 text-sm not-italic">
+                {whatsapp && <a href={waLink(whatsapp, "Assalam o alaikum, I have a question.")} target="_blank" rel="noreferrer" className={`${link} flex items-start gap-2.5`}><MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} /><span>WhatsApp us</span></a>}
                 {contact.phone && <a href={`tel:${contact.phone.replace(/[^0-9+]/g, "")}`} className={`${link} flex items-start gap-2.5`}><Phone aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} /><span>{contact.phone}</span></a>}
                 {contact.email && <a href={`mailto:${contact.email}`} className={`${link} flex items-start gap-2.5`}><Mail aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} /><span className="break-all">{contact.email}</span></a>}
                 {contact.address && <span className="flex items-start gap-2.5 text-brand-paper/70"><MapPin aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} /><span className="max-w-xs whitespace-pre-line">{contact.address}</span></span>}

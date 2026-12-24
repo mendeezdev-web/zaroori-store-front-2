@@ -89,6 +89,7 @@ export function ProductReviews({ code, average, count, reviews }: { code: string
       {open && (
         <form className="panel mt-4 grid max-w-xl gap-5 p-5 text-sm sm:p-7" onSubmit={submit}>
           <p className="leading-relaxed text-brand-ink/65">Reviews are from people who bought this product. Enter the order it was in so we can check.</p>
+          <p className="leading-relaxed text-brand-ink/65">Under 18? Ask a parent or guardian first. Your first name shows with your review.</p>
           <fieldset>
             <legend className="font-medium">Your rating</legend>
             <div className="mt-2 -ms-1.5 flex">

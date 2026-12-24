@@ -15,7 +15,7 @@ export default async function AboutPage() {
         <PageIntro
           eyebrow="About"
           title={`${shop.name} is a small shop for everyday beauty.`}
-          lede="Skincare tools, hair accessories, jewellery, stationery and gifts, chosen in soft colours at honest prices. The price on the page is the price you pay."
+          lede="Skincare tools, hair accessories, jewellery, stationery and gifts, chosen in soft colours at honest prices. Any delivery charge shows before you order."
         />
         <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-5">
           <article className="panel p-6 md:p-8">

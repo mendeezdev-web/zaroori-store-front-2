@@ -6,11 +6,13 @@ import { ProductArt } from "@/components/blush/art";
 import { BlushGallery } from "@/components/blush/gallery";
 import { BlushCard, BlushGrid } from "@/components/blush/card";
 import { Rail } from "@/components/blush/rail";
+import { SafetyNotes } from "@/components/blush/safety-notes";
 import { StickyBuy } from "@/components/blush/sticky-buy";
 import { AddToCart } from "@/components/store/add-to-cart";
 import { PlainText } from "@/components/store/plain-text";
 import { Price } from "@/components/store/price";
 import { percentOff } from "@/components/store/product-card";
+import { ProductShare } from "@/components/store/product-share";
 import { Stars } from "@/components/store/product-reviews";
 import { WishlistButton } from "@/components/store/wishlist-button";
 import type { DeliveryTerms, StoreProduct } from "@/lib/server/store-catalog";
@@ -24,7 +26,7 @@ const TRUST = [
   { icon: Banknote, title: "Cash on delivery", body: "Pay the rider when it arrives." },
   { icon: RefreshCw, title: "Easy replacement", body: "If anything arrives damaged." },
   { icon: PackageCheck, title: "Track your order", body: "Check it any time." },
-  { icon: Gift, title: "Gift-ready", body: "Cards, tags and ribbons." },
+  { icon: Gift, title: "Gift extras", body: "Cards and ribbons, sold separately." },
 ] as const;
 
 /** The first sentence or two of the description, for the line under the price. */
@@ -139,10 +141,13 @@ export function BlushProduct({ product, photos, options, description, reviews, d
             </nav>
           )}
 
+          <SafetyNotes name={product.name} category={product.category} />
+
           <div id="buy-box">
-            <AddToCart code={product.code} stock={product.stock_qty} price={product.sell_price} soldOutLabel="Coming soon" />
+            <AddToCart code={product.code} name={product.name} stock={product.stock_qty} price={product.sell_price} soldOutLabel="Coming soon" />
           </div>
           <WishlistButton code={product.code} />
+          <ProductShare product={product} />
 
           <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md bg-brand-ink/10">
             {TRUST.map((item) => (

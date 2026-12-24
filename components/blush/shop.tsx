@@ -6,12 +6,15 @@ import { BlushGrid } from "@/components/blush/card";
 import { BlushSort } from "@/components/blush/sort";
 import { FreeDeliveryBar } from "@/components/store/free-delivery-bar";
 import { ShopFilters } from "@/components/store/shop-filters";
+import { ShopDown } from "@/components/store/shop-down";
 import { deliveryTerms, listStoreCategories, listStoreProducts, type StoreProduct } from "@/lib/server/store-catalog";
+import { productAges } from "@/lib/server/store-extras";
 import { deptOf, deptOrder, PRICE_BANDS } from "@/lib/store/blush";
+import { AGE_BANDS, fitsAge, safetyNotes, type Ages } from "@/lib/store/safety";
 import { cn } from "@/lib/utils";
 
 const PER_PAGE = 24;
-const SORTS = new Set(["name", "price-asc", "price-desc"]);
+const SORTS = new Set(["name", "newest", "price-asc", "price-desc"]);
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -46,37 +49,43 @@ export async function BlushShop({ params }: { params: Params }) {
   const minText = one(params.min);
   const maxText = one(params.max);
   const inStock = one(params.stock) === "1";
+  const age = AGE_BANDS.find((item) => item.key === one(params.age)) ?? null;
   const page = Math.max(1, Math.floor(Number(one(params.page))) || 1);
   const picked = category.split(",").map((name) => name.trim()).filter(Boolean);
 
   let found: StoreProduct[];
   let everything: StoreProduct[];
   let categories: Awaited<ReturnType<typeof listStoreCategories>>;
+  let ages: Map<string, Ages>;
   try {
-    [found, everything, categories] = await Promise.all([
+    [found, everything, categories, ages] = await Promise.all([
       listStoreProducts({ category: category || undefined, q: q || undefined, sort: sort || "name", min: amount(minText), max: amount(maxText), inStock }),
       listStoreProducts(),
       listStoreCategories(),
+      productAges(),
     ]);
   } catch (err) {
-    return <p className="mx-auto max-w-xl px-5 py-20 text-sm">{err instanceof Error ? err.message : "Could not load the shop"}.</p>;
+    return <ShopDown reason={err} />;
   }
   const delivery = await deliveryTerms();
 
+  // An age keeps only what a description says suits it. Items for adults never show under an age.
+  const matching = age ? found.filter((p) => fitsAge(ages.get(p.code), age.from) && !safetyNotes(p.name, p.category).adult) : found;
+  const byAge = age != null || everything.some((p) => ages.has(p.code));
   // "Featured" puts what can be ordered now ahead of what is still on its way.
-  const products = sort ? found : [...found.filter((p) => p.stock_qty > 0), ...found.filter((p) => p.stock_qty < 1)];
+  const products = sort ? matching : [...matching.filter((p) => p.stock_qty > 0), ...matching.filter((p) => p.stock_qty < 1)];
   const pages = Math.max(1, Math.ceil(products.length / PER_PAGE));
   const at = Math.min(page, pages);
   const shown = products.slice((at - 1) * PER_PAGE, at * PER_PAGE);
 
   const current: Record<string, string> = {};
-  for (const [key, value] of Object.entries({ q, category, sort, min: minText, max: maxText, stock: inStock ? "1" : "" })) if (value) current[key] = value;
+  for (const [key, value] of Object.entries({ q, category, sort, min: minText, max: maxText, stock: inStock ? "1" : "", age: age?.key ?? "" })) if (value) current[key] = value;
 
   const listed = categories.filter((item) => item.count > 0).sort((a, b) => deptOrder(a.name, b.name));
   const single = picked.length === 1 ? picked[0] : null;
   const meta = single ? deptOf(single) : null;
-  const title = q ? `Results for “${q}”` : single ?? "The collection";
-  const filtered = Boolean(q || category || minText || maxText || inStock);
+  const title = q ? `Results for “${q}”` : single ?? age?.label ?? "The collection";
+  const filtered = Boolean(q || category || minText || maxText || inStock || age);
   const band = PRICE_BANDS.find((item) => String(item.min ?? "") === minText && String(item.max ?? "") === maxText) ?? null;
 
   return (
@@ -120,6 +129,17 @@ export async function BlushShop({ params }: { params: Params }) {
                 })}
               </ul>
             </div>
+            {byAge && (
+              <div>
+                <p className="eyebrow px-3">Age</p>
+                <div className="mt-3 flex flex-wrap gap-2 px-1">
+                  {AGE_BANDS.map((item) => {
+                    const on = age?.key === item.key;
+                    return <Link key={item.key} href={link(current, { age: on ? null : item.key, page: null })} aria-current={on ? "true" : undefined} className="bl-chip">{item.label}</Link>;
+                  })}
+                </div>
+              </div>
+            )}
             <div>
               <p className="eyebrow px-3">Price</p>
               <div className="mt-3 flex flex-wrap gap-2 px-1">
@@ -145,7 +165,7 @@ export async function BlushShop({ params }: { params: Params }) {
             </p>
             <div className="flex items-center gap-2">
               <div className="lg:hidden">
-                <ShopFilters key={`${q}|${category}|${sort}|${minText}|${maxText}|${inStock}`} categories={categories} values={{ q, categories: picked, sort: sort || "name", min: minText, max: maxText, inStock }} />
+                <ShopFilters key={`${q}|${category}|${sort}|${minText}|${maxText}|${inStock}|${age?.key}`} categories={categories} values={{ q, categories: picked, sort: sort || "name", min: minText, max: maxText, inStock, age: age?.key }} />
               </div>
               <BlushSort current={current} value={sort} />
             </div>
@@ -155,6 +175,14 @@ export async function BlushShop({ params }: { params: Params }) {
             <Link href={link(current, { category: null, page: null })} aria-current={!single ? "true" : undefined} className="bl-chip shrink-0">All</Link>
             {listed.map((item) => <Link key={item.name} href={link(current, { category: item.name, page: null })} aria-current={single === item.name ? "true" : undefined} className="bl-chip shrink-0">{item.name}</Link>)}
           </nav>
+          {byAge && (
+            <nav aria-label="Age" className="bl-rail -mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 lg:hidden">
+              {AGE_BANDS.map((item) => {
+                const on = age?.key === item.key;
+                return <Link key={item.key} href={link(current, { age: on ? null : item.key, page: null })} aria-current={on ? "true" : undefined} className="bl-chip shrink-0">{item.label}</Link>;
+              })}
+            </nav>
+          )}
 
           {delivery?.freeOver ? <FreeDeliveryBar freeOver={delivery.freeOver} /> : null}
 
@@ -166,7 +194,7 @@ export async function BlushShop({ params }: { params: Params }) {
               <Link href="/shop" className="bl-btn mt-6">Show everything</Link>
             </div>
           ) : (
-            <BlushGrid products={shown} wide className="mt-6" key={`${at}|${current.category ?? ""}|${sort}|${q}`} />
+            <BlushGrid products={shown} wide className="mt-6" key={`${at}|${current.category ?? ""}|${sort}|${q}|${current.age ?? ""}`} />
           )}
 
           {pages > 1 && (

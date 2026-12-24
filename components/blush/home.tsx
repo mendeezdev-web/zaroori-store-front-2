@@ -7,6 +7,7 @@ import { HeroSlider } from "@/components/blush/hero-slider";
 import { PickTabs } from "@/components/blush/pick-tabs";
 import { Rail } from "@/components/blush/rail";
 import { Reveal } from "@/components/blush/reveal";
+import { Photo } from "@/components/store/photo";
 import type { StoreCategory, StoreProduct, StoreSale } from "@/lib/server/store-catalog";
 import { bandHref, deptOf, deptOrder, PRICE_BANDS } from "@/lib/store/blush";
 import { shopHref } from "@/lib/store/nav";
@@ -40,8 +41,7 @@ function Picture({ product, className }: { product?: StoreProduct; className?: s
   return (
     <span className={cn("relative block overflow-hidden bg-bl-rose", className)}>
       {product.image_url ? (
-        // Signed store photo. next/image would need a remote pattern for every Supabase host.
-        <img src={product.image_url} alt="" className="bl-drift absolute inset-0 size-full object-cover" />
+        <Photo src={product.image_url} alt="" sizes="(min-width: 768px) 28vw, 40vw" eager className="bl-drift object-cover" />
       ) : (
         <ProductArt code={product.code} category={product.category} />
       )}
@@ -114,13 +114,13 @@ const PERKS = [
   { icon: Banknote, title: "Cash on delivery", body: "Pay the rider when it arrives." },
   { icon: RefreshCw, title: "Easy replacement", body: "If anything arrives damaged." },
   { icon: PackageCheck, title: "Track your order", body: "Check it any time." },
-  { icon: Gift, title: "Gift-ready", body: "Cards, tags and ribbons." },
+  { icon: Gift, title: "Gift extras", body: "Cards and ribbons, sold separately." },
 ] as const;
 
 const WORDS = ["Skincare", "Hair", "Nails", "Jewellery", "Stationery", "Gifts", "Bags", "Rituals", "Journals", "Charms"];
 
 const STEPS = [
-  { n: "1", title: "Choose", body: "Search or browse. The price on the card is the price you pay." },
+  { n: "1", title: "Choose", body: "Search or browse. Any delivery charge shows before you order." },
   { n: "2", title: "Check out", body: "Add your name, phone and address. No account needed." },
   { n: "3", title: "Pay on delivery", body: "The rider brings it to your door. Pay in cash." },
 ] as const;
@@ -157,12 +157,13 @@ export function BlushHome({ products, categories, sales, name }: { products: Sto
   const bands = PRICE_BANDS.map((band) => ({ band, count: products.filter((p) => (band.min == null || p.sell_price >= band.min) && (band.max == null || p.sell_price <= band.max)).length })).filter((item) => item.count > 0);
 
   const has = (category: string) => products.some((product) => product.category === category);
+  const skincareReady = ready.some((product) => product.category === "Skincare & Face");
   const second = (category: string, first?: StoreProduct) => products.filter((product) => product.category === category && product.code !== first?.code && product.image_url).at(1);
   const link = (category: string) => shopHref({ category });
   const look = (category: string) => { const meta = deptOf(category); return { tone: meta.tone, tone2: `color-mix(in oklab, ${meta.tone} 78%, ${meta.deep})`, deep: meta.deep }; };
   const candidates: (Promo | false)[] = [
     has("Hair Accessories") && { ...look("Hair Accessories"), eyebrow: "New season", title: "Clips, scrunchies", accent: "& bows", body: "Claw clips, scrunchies, bows and headbands in soft colours.", href: link("Hair Accessories"), label: "Shop hair", tags: [{ label: "Claw clips", href: "/shop?q=claw" }, { label: "Scrunchies", href: "/shop?q=scrunchie" }, { label: "Headbands", href: "/shop?q=headband" }], product: photoOf("Hair Accessories"), product2: second("Hair Accessories", photoOf("Hair Accessories")), from: cheapestIn("Hair Accessories") },
-    has("Skincare & Face") && { ...look("Skincare & Face"), eyebrow: "Skincare", title: "Masks, patches", accent: "& tools", body: "Small rituals for calmer, fresher-looking skin. Ready to ship.", href: link("Skincare & Face"), label: "Shop skincare", tags: [{ label: "Sheet masks", href: "/shop?q=mask" }, { label: "Face tools", href: "/shop?q=roller" }, { label: "Pore care", href: "/shop?q=pore" }], product: photoOf("Skincare & Face"), product2: second("Skincare & Face", photoOf("Skincare & Face")), from: cheapestIn("Skincare & Face") },
+    has("Skincare & Face") && { ...look("Skincare & Face"), eyebrow: "Skincare", title: "Masks, patches", accent: "& tools", body: `Small rituals for calmer, fresher-looking skin.${skincareReady ? " Ready to ship." : ""}`, href: link("Skincare & Face"), label: "Shop skincare", tags: [{ label: "Sheet masks", href: "/shop?q=mask" }, { label: "Face tools", href: "/shop?q=roller" }, { label: "Pore care", href: "/shop?q=pore" }], product: photoOf("Skincare & Face"), product2: second("Skincare & Face", photoOf("Skincare & Face")), from: cheapestIn("Skincare & Face") },
     has("Jewelry & Charms") && { ...look("Jewelry & Charms"), eyebrow: "Jewellery", title: "Bracelets", accent: "& charms", body: "Pieces to wear, stack and share.", href: link("Jewelry & Charms"), label: "Shop jewellery", tags: [{ label: "Bracelets", href: "/shop?q=bracelet" }, { label: "Charms", href: "/shop?q=charm" }, { label: "Rings", href: "/shop?q=ring" }], product: photoOf("Jewelry & Charms"), product2: second("Jewelry & Charms", photoOf("Jewelry & Charms")), from: cheapestIn("Jewelry & Charms") },
   ];
   const promos = candidates.filter((promo): promo is Promo => Boolean(promo));
@@ -216,8 +217,7 @@ export function BlushHome({ products, categories, sales, name }: { products: Sto
                 <Reveal key={dept.name} delay={(index % 6) * 60} className="flex">
                   <Link href={shopHref({ category: dept.name })} className="group/cat relative isolate flex aspect-[4/5] w-full flex-col justify-end overflow-hidden rounded-md outline-none focus-visible:ring-3 focus-visible:ring-brand-yellow" style={{ background: meta.tone }}>
                     {shot && (shot.image_url ? (
-                      // Signed store photo. next/image would need a remote pattern for every Supabase host.
-                      <img src={shot.image_url} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-[1400ms] ease-out group-hover/cat:scale-[1.06]" />
+                      <Photo src={shot.image_url} alt="" sizes="(min-width: 1024px) 17vw, (min-width: 768px) 25vw, 33vw" className="-z-10 object-cover transition-transform duration-[1400ms] ease-out group-hover/cat:scale-[1.06]" />
                     ) : (
                       <span className="absolute inset-0 -z-10"><ProductArt code={shot.code} category={shot.category} /></span>
                     ))}
@@ -299,7 +299,7 @@ export function BlushHome({ products, categories, sales, name }: { products: Sto
           ) : (
             <Link href={shopHref({ category: "Gifts & Wrapping" })} className="group/gift relative flex h-full min-h-44 flex-col justify-center overflow-hidden rounded-md bg-brand-ink p-7 text-brand-paper md:p-10">
               <span aria-hidden className="absolute inset-3 rounded-sm border border-bl-gold/40" />
-              <span className="eyebrow relative !text-bl-gold">Gift-ready</span>
+              <span className="eyebrow relative !text-bl-gold">Gift extras</span>
               <span className="relative mt-2 block font-serif text-3xl md:text-4xl">Cards, tags, ribbons &amp; boxes</span>
               <span className="relative mt-5 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.17em] uppercase">Shop gifts <ArrowRight aria-hidden className="size-4 transition-transform duration-500 group-hover/gift:translate-x-1.5" /></span>
             </Link>
@@ -310,7 +310,7 @@ export function BlushHome({ products, categories, sales, name }: { products: Sto
             <span aria-hidden className="absolute inset-3 rounded-sm border border-bl-gold/45" />
             <span className="eyebrow relative">Beauty corner</span>
             <span className="relative mt-2 block font-serif text-3xl leading-[1.05] md:text-4xl">Formulas are <span className="bl-script text-brand-yellow">on their way</span></span>
-            <span className="relative mt-3 block max-w-sm text-sm leading-[1.7] text-brand-ink/70">Lip gloss, cleansers and sunscreen are listed once they are checked. The tools, masks and patches are ready now.</span>
+            <span className="relative mt-3 block max-w-sm text-sm leading-[1.7] text-brand-ink/70">Lip gloss, cleansers and sunscreen are listed once they are checked.{skincareReady ? " Some tools, masks and patches are ready now." : ""}</span>
             <span className="relative mt-5 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.17em] uppercase">Shop skincare tools <ArrowRight aria-hidden className="size-4 transition-transform duration-500 group-hover/beauty:translate-x-1.5" /></span>
           </Link>
         </Reveal>

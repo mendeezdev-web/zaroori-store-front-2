@@ -45,7 +45,7 @@ export function StickyBuy({ code, name, price, stock }: { code: string; name: st
         className="bl-btn h-11 shrink-0 px-6"
         onClick={() => {
           addToCart(code, 1);
-          trackPixel("AddToCart", { value: price });
+          trackPixel("AddToCart", { value: price, codes: [code] });
           setAdded(true);
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => setAdded(false), 1800);

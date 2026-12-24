@@ -16,6 +16,7 @@ import type { StoreCategory } from "@/lib/server/store-catalog";
 
 const SORTS = [
   { id: "name", label: "Name" },
+  { id: "newest", label: "Newest" },
   { id: "price-asc", label: "Price, low to high" },
   { id: "price-desc", label: "Price, high to low" },
 ] as const;
@@ -27,6 +28,8 @@ export type ShopFilterValues = {
   min: string;
   max: string;
   inStock: boolean;
+  /** The age group picked beside the list, kept when these filters are applied. */
+  age?: string;
 };
 
 function hrefFor(values: ShopFilterValues): string {
@@ -37,6 +40,7 @@ function hrefFor(values: ShopFilterValues): string {
   if (values.min.trim()) params.set("min", values.min.trim());
   if (values.max.trim()) params.set("max", values.max.trim());
   if (values.inStock) params.set("stock", "1");
+  if (values.age) params.set("age", values.age);
   const query = params.toString();
   return query ? `/shop?${query}` : "/shop";
 }
@@ -63,7 +67,7 @@ export function ShopFilters({ categories, values }: { categories: StoreCategory[
   const apply = (event: FormEvent) => {
     event.preventDefault();
     setOpen(false);
-    router.push(hrefFor({ q, categories: picked, sort, min, max, inStock }));
+    router.push(hrefFor({ q, categories: picked, sort, min, max, inStock, age: values.age }));
   };
 
   const active = [values.q, ...values.categories, values.min || values.max, values.inStock, values.sort !== "name"].filter(Boolean).length;

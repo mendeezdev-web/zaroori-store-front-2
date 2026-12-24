@@ -3,11 +3,13 @@ import Link from "next/link";
 import { ProductArt } from "@/components/blush/art";
 import { BlushAdd } from "@/components/blush/add-button";
 import { Reveal } from "@/components/blush/reveal";
+import { Photo } from "@/components/store/photo";
 import { Price } from "@/components/store/price";
 import { ProductGrid, percentOff } from "@/components/store/product-card";
 import type { StoreProduct } from "@/lib/server/store-catalog";
 import { storeStyle } from "@/lib/server/store-extras";
 import { deptOf } from "@/lib/store/blush";
+import { safetyNotes } from "@/lib/store/safety";
 import { cn } from "@/lib/utils";
 
 const LOW_STOCK = 5;
@@ -19,17 +21,18 @@ export function BlushCard({ product, className }: { product: StoreProduct; class
   const low = !soon && product.stock_qty <= LOW_STOCK;
   const off = percentOff(product);
   const dept = deptOf(product.category);
+  const { adult } = safetyNotes(product.name, product.category);
   return (
     <article className={cn("bl-card group", className)}>
       <Link href={`/shop/${encodeURIComponent(product.code)}`} className="block rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/30">
         <div className="bl-media relative aspect-[4/5]" style={{ background: dept.tone }}>
           {product.image_url ? (
-            // Signed store photo. next/image would need a remote pattern for every Supabase host.
-            <img src={product.image_url} alt={product.name} loading="lazy" className={cn("absolute inset-0 size-full object-cover", soon && "opacity-70 saturate-[0.7]")} />
+            <Photo src={product.image_url} alt={product.name} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw" className={cn("object-cover", soon && "opacity-70 saturate-[0.7]")} />
           ) : (
             <ProductArt code={product.code} category={product.category} />
           )}
           <span className="absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1.5">
+            {adult && <span className={cn(pill, "bg-brand-paper/95 text-bl-berry")}>For adults</span>}
             {soon && <span className={cn(pill, "bg-brand-paper/95 text-brand-ink")}>Coming soon</span>}
             {!soon && product.rank != null && <span className={cn(pill, "bg-brand-ink text-brand-paper")}>#{product.rank} seller</span>}
             {off != null && !soon && <span className={cn(pill, "bg-brand-yellow text-white")}>−{off}%</span>}

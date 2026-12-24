@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 
+import { Photo } from "@/components/store/photo";
 import { cn } from "@/lib/utils";
 
 const pill = "whitespace-nowrap rounded-[2px] px-2.5 py-1.5 text-[10px] leading-none font-semibold tracking-[0.14em] uppercase";
@@ -34,12 +35,14 @@ export function BlushGallery({ name, photos, tags, children }: { name: string; p
           ))}
         </span>
         {photos.length > 0 ? (
-          // Signed store photo. next/image would need a remote pattern for every Supabase host.
-          <img
+          // Asked for wider than it is shown, so zooming in stays sharp.
+          <Photo
             key={photos[at]}
             src={photos[at]}
             alt={`${name}, photo ${at + 1} of ${photos.length}`}
-            className="bl-fade size-full object-contain p-4 transition-transform duration-300 ease-out md:p-7"
+            sizes="(min-width: 1024px) 80vw, 100vw"
+            eager
+            className="bl-fade object-contain p-4 transition-transform duration-300 ease-out md:p-7"
             style={zoom ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
           />
         ) : (
@@ -68,7 +71,7 @@ export function BlushGallery({ name, photos, tags, children }: { name: string; p
                 onClick={() => setIndex(i)}
                 className={cn("block size-[4.5rem] overflow-hidden rounded-md bg-white p-1 outline-none transition focus-visible:ring-3 focus-visible:ring-ring/30", i === at ? "shadow-[0_0_0_1.5px_var(--color-brand-ink)]" : "opacity-70 shadow-[0_0_0_1px_rgb(38_27_58/0.12)] hover:opacity-100")}
               >
-                <img src={photo} alt="" className="size-full object-cover" />
+                <span className="relative block size-full"><Photo src={photo} alt="" sizes="72px" className="object-cover" /></span>
               </button>
             </li>
           ))}
